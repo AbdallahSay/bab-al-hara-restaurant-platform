@@ -1,19 +1,19 @@
-<div class="status-card" [class.is-paused]="!form.controls.acceptingOrders.value">
+<div class="status-card" [class.is-paused]="control.status()?.acceptingOrders === false">
   <div class="card-header">
     <div class="header-titles">
       <h2 class="card-title">{{ copy().management.restaurantControl.title }}</h2>
       <p class="card-subtitle">{{ copy().management.restaurantControl.subtitle }}</p>
     </div>
-    @if (!loading()) {
+    @if (control.status(); as status) {
       <div
         class="live-badge"
-        [class.is-open]="form.controls.acceptingOrders.value"
-        [class.is-paused]="!form.controls.acceptingOrders.value"
+        [class.is-open]="status.acceptingOrders"
+        [class.is-paused]="!status.acceptingOrders"
       >
         <span class="badge-dot" aria-hidden="true"></span>
         <span>
           {{
-            form.controls.acceptingOrders.value
+            status.acceptingOrders
               ? copy().management.restaurantControl.openBadge
               : copy().management.restaurantControl.pausedBadge
           }}
@@ -22,7 +22,17 @@
     }
   </div>
 
-  @if (loading()) {
+  @if (control.loadFailed()) {
+    <div class="alert alert-error" role="alert">
+      <span class="alert-icon" aria-hidden="true">⚠️</span>
+      <div class="alert-content">
+        <p>{{ copy().management.errors.loadFailed }}</p>
+        <button type="button" class="btn-link" (click)="control.load()">
+          {{ copy().management.errors.retry }}
+        </button>
+      </div>
+    </div>
+  } @else if (!ready()) {
     <div class="card-loading" role="status">
       <div class="skeleton-toggle"></div>
       <div class="skeleton-field"></div>
@@ -122,7 +132,11 @@
             }
           </div>
         }
-        <button type="submit" class="btn btn-primary" [disabled]="saving() || form.invalid">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="saving() || control.updating() || form.invalid"
+        >
           @if (saving()) {
             <span class="btn-spinner" aria-hidden="true"></span>
             <span>{{ copy().management.restaurantControl.saving }}</span>

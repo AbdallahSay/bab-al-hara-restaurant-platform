@@ -10,14 +10,12 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
 import { formatMoney, localizedText } from '../../../core/i18n/formatters';
 import { LanguageService } from '../../../core/i18n/language.service';
-import { RestaurantProfileService } from '../../../core/restaurant/restaurant-profile.service';
-import { StaffSessionService } from '../../kitchen/staff-session.service';
 import { ManagementApiService } from '../management-api.service';
+import { ManagementIcon } from '../management-icon/management-icon';
 import { MenuImportPanelComponent } from './menu-import-panel.component';
 import {
   CategoryManagementDto,
@@ -35,20 +33,17 @@ type TabType = 'menuItems' | 'categories';
 @Component({
   selector: 'app-management-menu-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, MenuImportPanelComponent],
+  imports: [ReactiveFormsModule, ManagementIcon, MenuImportPanelComponent],
   templateUrl: './management-menu-page.html',
   styleUrl: './management-menu-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ManagementMenuPage implements OnInit {
   private readonly api = inject(ManagementApiService);
-  private readonly session = inject(StaffSessionService);
-  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly language = inject(LanguageService);
   protected readonly copy = this.language.copy;
-  protected readonly profile = inject(RestaurantProfileService);
 
   protected readonly activeTab = signal<TabType>('menuItems');
   protected readonly loading = signal(true);
@@ -689,19 +684,5 @@ export class ManagementMenuPage implements OnInit {
     } else if (this.categoryModalOpen()) {
       this.closeCategoryModal();
     }
-  }
-
-  signOut(): void {
-    this.session
-      .signOutManagement()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => void this.router.navigate(['/management/sign-in']),
-        error: () => void this.router.navigate(['/management/sign-in']),
-      });
-  }
-
-  setLanguage(lang: 'ar' | 'en'): void {
-    this.language.setLanguage(lang);
   }
 }

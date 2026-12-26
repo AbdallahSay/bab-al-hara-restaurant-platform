@@ -3,7 +3,6 @@ import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { StaffSessionService } from '../../kitchen/staff-session.service';
 import { ManagementApiService } from '../management-api.service';
 import { CategoryManagementDto, MenuItemManagementDto } from '../management.models';
 import { ManagementHubPage } from './management-hub-page';
@@ -16,10 +15,6 @@ describe('ManagementHubPage', () => {
     getMenuItems: ReturnType<typeof vi.fn>;
     getRestaurantControlStatus: ReturnType<typeof vi.fn>;
     getRestaurantProfile: ReturnType<typeof vi.fn>;
-  };
-  let sessionMock: {
-    signOut: ReturnType<typeof vi.fn>;
-    signOutManagement: ReturnType<typeof vi.fn>;
   };
 
   const MOCK_CATEGORIES: CategoryManagementDto[] = [
@@ -137,18 +132,9 @@ describe('ManagementHubPage', () => {
         }),
       ),
     };
-    sessionMock = {
-      signOut: vi.fn().mockReturnValue(of(undefined)),
-      signOutManagement: vi.fn().mockReturnValue(of(undefined)),
-    };
-
     await TestBed.configureTestingModule({
       imports: [ManagementHubPage],
-      providers: [
-        provideRouter([]),
-        { provide: ManagementApiService, useValue: apiMock },
-        { provide: StaffSessionService, useValue: sessionMock },
-      ],
+      providers: [provideRouter([]), { provide: ManagementApiService, useValue: apiMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManagementHubPage);

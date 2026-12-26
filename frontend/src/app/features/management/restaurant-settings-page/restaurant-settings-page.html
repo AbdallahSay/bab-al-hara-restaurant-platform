@@ -1,335 +1,280 @@
-<div class="settings-layout">
-  <header class="settings-header">
-    <div class="settings-header__brand">
-      <h1 class="brand-title">{{ profile.name() }}</h1>
-      <span class="settings-badge">{{ copy().management.title }}</span>
+<div class="settings-content">
+  <div class="settings-heading">
+    <h1>{{ copy().management.settings.title }}</h1>
+    <p>{{ copy().management.settings.subtitle }}</p>
+  </div>
+
+  @if (loading()) {
+    <div class="settings-card settings-card--state" role="status">
+      <p>{{ copy().common.loading }}…</p>
     </div>
-    <nav class="settings-header__nav" aria-label="Management Navigation">
-      <a routerLink="/management" class="nav-link">{{ copy().management.navHub }}</a>
-      <a routerLink="/management/operations" class="nav-link">{{
-        copy().management.navOperations
-      }}</a>
-      <a routerLink="/management/menu" class="nav-link">{{ copy().management.navMenu }}</a>
-      <a routerLink="/management/employees" class="nav-link">{{
-        copy().management.navEmployees
-      }}</a>
-      <a routerLink="/management/reports" class="nav-link">{{ copy().management.navReports }}</a>
-      <a routerLink="/management/settings" class="nav-link is-active">{{
-        copy().management.navSettings
-      }}</a>
-      <a routerLink="/" class="nav-link nav-link--customer" target="_blank" rel="noopener">
-        {{ copy().management.viewCustomerMenu }} ↗
-      </a>
-    </nav>
-    <div class="settings-header__actions">
-      <div class="lang-switch">
-        <button
-          type="button"
-          class="lang-btn"
-          [class.is-active]="language.current() === 'ar'"
-          (click)="setLanguage('ar')"
-        >
-          العربية
-        </button>
-        <button
-          type="button"
-          class="lang-btn"
-          [class.is-active]="language.current() === 'en'"
-          (click)="setLanguage('en')"
-        >
-          English
+  } @else {
+    @if (error()) {
+      <div class="alert alert-error" role="alert">
+        <p>{{ error() }}</p>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="loadProfile()">
+          {{ copy().management.errors.retry }}
         </button>
       </div>
-      <button type="button" class="btn-signout" (click)="signOut()">
-        {{ copy().management.signOut }}
-      </button>
-    </div>
-  </header>
-
-  <main class="settings-content">
-    <div class="settings-heading">
-      <h2>{{ copy().management.settings.title }}</h2>
-      <p>{{ copy().management.settings.subtitle }}</p>
-    </div>
-
-    @if (loading()) {
-      <div class="settings-card settings-card--state" role="status">
-        <p>{{ copy().common.loading }}…</p>
-      </div>
-    } @else {
-      @if (error()) {
-        <div class="alert alert-error" role="alert">
-          <p>{{ error() }}</p>
-          <button type="button" class="btn btn-secondary btn-sm" (click)="loadProfile()">
-            {{ copy().management.errors.retry }}
-          </button>
-        </div>
-      }
-
-      @if (successMessage()) {
-        <div class="alert alert-success" role="status">
-          <p>{{ successMessage() }}</p>
-        </div>
-      }
-
-      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-        <section class="settings-card">
-          <h3>{{ copy().management.settings.identitySection }}</h3>
-
-          <div class="logo-row">
-            <div class="logo-preview">
-              @if (current()?.logoUrl; as logoUrl) {
-                <img [src]="logoUrl" alt="" class="logo-img" />
-              } @else {
-                <span class="logo-initial" aria-hidden="true">{{ profile.brandInitial() }}</span>
-              }
-            </div>
-            <div class="logo-actions">
-              <span class="field-label">{{ copy().management.settings.logo }}</span>
-              <p class="field-hint">{{ copy().management.settings.logoHint }}</p>
-              <div class="logo-buttons">
-                <label class="btn btn-secondary btn-sm logo-upload-label">
-                  {{
-                    current()?.logoUrl
-                      ? copy().management.settings.changeLogo
-                      : copy().management.settings.uploadLogo
-                  }}
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    class="visually-hidden"
-                    [disabled]="logoBusy()"
-                    (change)="onLogoSelected($event)"
-                  />
-                </label>
-                @if (current()?.logoUrl) {
-                  <button
-                    type="button"
-                    class="btn btn-danger-outline btn-sm"
-                    [disabled]="logoBusy()"
-                    (click)="removeLogo()"
-                  >
-                    {{ copy().management.settings.removeLogo }}
-                  </button>
-                }
-              </div>
-            </div>
-          </div>
-
-          <div class="field-grid">
-            <div class="field">
-              <label for="settings-name-ar">{{ copy().management.settings.nameAr }}</label>
-              <input id="settings-name-ar" type="text" formControlName="nameAr" maxlength="120" />
-            </div>
-            <div class="field">
-              <label for="settings-name-en">{{ copy().management.settings.nameEn }}</label>
-              <input
-                id="settings-name-en"
-                type="text"
-                formControlName="nameEn"
-                maxlength="120"
-                dir="ltr"
-              />
-            </div>
-            <div class="field">
-              <label for="settings-tagline-ar">{{ copy().management.settings.taglineAr }}</label>
-              <input
-                id="settings-tagline-ar"
-                type="text"
-                formControlName="taglineAr"
-                maxlength="160"
-              />
-            </div>
-            <div class="field">
-              <label for="settings-tagline-en">{{ copy().management.settings.taglineEn }}</label>
-              <input
-                id="settings-tagline-en"
-                type="text"
-                formControlName="taglineEn"
-                maxlength="160"
-                dir="ltr"
-              />
-            </div>
-            <div class="field">
-              <label for="settings-color">{{ copy().management.settings.primaryColor }}</label>
-              <div class="color-row">
-                <input
-                  id="settings-color"
-                  type="color"
-                  formControlName="primaryColor"
-                  class="color-picker"
-                />
-                <input
-                  type="text"
-                  formControlName="primaryColor"
-                  maxlength="7"
-                  dir="ltr"
-                  class="color-hex"
-                  aria-label="Hex"
-                />
-              </div>
-              <p class="field-hint">{{ copy().management.settings.primaryColorHint }}</p>
-            </div>
-          </div>
-        </section>
-
-        <section class="settings-card">
-          <h3>{{ copy().management.settings.contactSection }}</h3>
-          <div class="field-grid">
-            <div class="field">
-              <label for="settings-phone">{{ copy().management.settings.phone }}</label>
-              <input
-                id="settings-phone"
-                type="tel"
-                formControlName="phone"
-                maxlength="32"
-                dir="ltr"
-              />
-            </div>
-            <div class="field">
-              <label for="settings-whatsapp">{{ copy().management.settings.whatsapp }}</label>
-              <input
-                id="settings-whatsapp"
-                type="tel"
-                formControlName="whatsApp"
-                maxlength="32"
-                dir="ltr"
-              />
-            </div>
-            <div class="field">
-              <label for="settings-address-ar">{{ copy().management.settings.addressAr }}</label>
-              <input
-                id="settings-address-ar"
-                type="text"
-                formControlName="addressAr"
-                maxlength="300"
-              />
-            </div>
-            <div class="field">
-              <label for="settings-address-en">{{ copy().management.settings.addressEn }}</label>
-              <input
-                id="settings-address-en"
-                type="text"
-                formControlName="addressEn"
-                maxlength="300"
-                dir="ltr"
-              />
-            </div>
-            <div class="field">
-              <label for="settings-hours-ar">{{ copy().management.settings.workingHoursAr }}</label>
-              <input
-                id="settings-hours-ar"
-                type="text"
-                formControlName="workingHoursAr"
-                maxlength="200"
-              />
-            </div>
-            <div class="field">
-              <label for="settings-hours-en">{{ copy().management.settings.workingHoursEn }}</label>
-              <input
-                id="settings-hours-en"
-                type="text"
-                formControlName="workingHoursEn"
-                maxlength="200"
-                dir="ltr"
-              />
-            </div>
-            <div class="field field--wide">
-              <label for="settings-about-ar">{{ copy().management.settings.aboutAr }}</label>
-              <textarea
-                id="settings-about-ar"
-                formControlName="aboutAr"
-                maxlength="2000"
-                rows="3"
-              ></textarea>
-            </div>
-            <div class="field field--wide">
-              <label for="settings-about-en">{{ copy().management.settings.aboutEn }}</label>
-              <textarea
-                id="settings-about-en"
-                formControlName="aboutEn"
-                maxlength="2000"
-                rows="3"
-                dir="ltr"
-              ></textarea>
-            </div>
-          </div>
-        </section>
-
-        <section class="settings-card">
-          <h3>{{ copy().management.settings.receiptSection }}</h3>
-          <div class="field-grid">
-            <div class="field">
-              <label for="settings-footer-ar">{{
-                copy().management.settings.receiptFooterAr
-              }}</label>
-              <input
-                id="settings-footer-ar"
-                type="text"
-                formControlName="receiptFooterAr"
-                maxlength="300"
-              />
-            </div>
-            <div class="field">
-              <label for="settings-footer-en">{{
-                copy().management.settings.receiptFooterEn
-              }}</label>
-              <input
-                id="settings-footer-en"
-                type="text"
-                formControlName="receiptFooterEn"
-                maxlength="300"
-                dir="ltr"
-              />
-            </div>
-            <div class="field">
-              <label for="settings-tax">{{ copy().management.settings.taxPercent }}</label>
-              <input
-                id="settings-tax"
-                type="number"
-                formControlName="taxPercent"
-                min="0"
-                max="100"
-                step="0.5"
-                dir="ltr"
-              />
-            </div>
-            <div class="field">
-              <label for="settings-service">{{
-                copy().management.settings.serviceChargePercent
-              }}</label>
-              <input
-                id="settings-service"
-                type="number"
-                formControlName="serviceChargePercent"
-                min="0"
-                max="100"
-                step="0.5"
-                dir="ltr"
-              />
-            </div>
-          </div>
-          <p class="field-hint">{{ copy().management.settings.percentHint }}</p>
-        </section>
-
-        <div class="settings-actions">
-          @if (current(); as loaded) {
-            <span class="last-updated">
-              {{ copy().management.settings.lastUpdated }}:
-              {{ loaded.updatedAtUtc | date: 'medium' }}
-              @if (loaded.updatedByStaffDisplayName) {
-                — {{ copy().management.settings.updatedBy }}
-                {{ loaded.updatedByStaffDisplayName }}
-              }
-            </span>
-          }
-          <button type="submit" class="btn btn-primary" [disabled]="saving() || form.invalid">
-            {{
-              saving() ? copy().management.settings.saving : copy().management.settings.saveButton
-            }}
-          </button>
-        </div>
-      </form>
     }
-  </main>
+
+    @if (successMessage()) {
+      <div class="alert alert-success" role="status">
+        <p>{{ successMessage() }}</p>
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <section class="settings-card">
+        <h2>{{ copy().management.settings.identitySection }}</h2>
+
+        <div class="logo-row">
+          <div class="logo-preview">
+            @if (current()?.logoUrl; as logoUrl) {
+              <img [src]="logoUrl" alt="" class="logo-img" />
+            } @else {
+              <span class="logo-initial" aria-hidden="true">{{ profile.brandInitial() }}</span>
+            }
+          </div>
+          <div class="logo-actions">
+            <span class="field-label">{{ copy().management.settings.logo }}</span>
+            <p class="field-hint">{{ copy().management.settings.logoHint }}</p>
+            <div class="logo-buttons">
+              <label class="btn btn-secondary btn-sm logo-upload-label">
+                {{
+                  current()?.logoUrl
+                    ? copy().management.settings.changeLogo
+                    : copy().management.settings.uploadLogo
+                }}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  class="visually-hidden"
+                  [disabled]="logoBusy()"
+                  (change)="onLogoSelected($event)"
+                />
+              </label>
+              @if (current()?.logoUrl) {
+                <button
+                  type="button"
+                  class="btn btn-danger-outline btn-sm"
+                  [disabled]="logoBusy()"
+                  (click)="removeLogo()"
+                >
+                  {{ copy().management.settings.removeLogo }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="settings-name-ar">{{ copy().management.settings.nameAr }}</label>
+            <input id="settings-name-ar" type="text" formControlName="nameAr" maxlength="120" />
+          </div>
+          <div class="field">
+            <label for="settings-name-en">{{ copy().management.settings.nameEn }}</label>
+            <input
+              id="settings-name-en"
+              type="text"
+              formControlName="nameEn"
+              maxlength="120"
+              dir="ltr"
+            />
+          </div>
+          <div class="field">
+            <label for="settings-tagline-ar">{{ copy().management.settings.taglineAr }}</label>
+            <input
+              id="settings-tagline-ar"
+              type="text"
+              formControlName="taglineAr"
+              maxlength="160"
+            />
+          </div>
+          <div class="field">
+            <label for="settings-tagline-en">{{ copy().management.settings.taglineEn }}</label>
+            <input
+              id="settings-tagline-en"
+              type="text"
+              formControlName="taglineEn"
+              maxlength="160"
+              dir="ltr"
+            />
+          </div>
+          <div class="field">
+            <label for="settings-color">{{ copy().management.settings.primaryColor }}</label>
+            <div class="color-row">
+              <input
+                id="settings-color"
+                type="color"
+                formControlName="primaryColor"
+                class="color-picker"
+              />
+              <input
+                type="text"
+                formControlName="primaryColor"
+                maxlength="7"
+                dir="ltr"
+                class="color-hex"
+                aria-label="Hex"
+              />
+            </div>
+            <p class="field-hint">{{ copy().management.settings.primaryColorHint }}</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-card">
+        <h2>{{ copy().management.settings.contactSection }}</h2>
+        <div class="field-grid">
+          <div class="field">
+            <label for="settings-phone">{{ copy().management.settings.phone }}</label>
+            <input
+              id="settings-phone"
+              type="tel"
+              formControlName="phone"
+              maxlength="32"
+              dir="ltr"
+            />
+          </div>
+          <div class="field">
+            <label for="settings-whatsapp">{{ copy().management.settings.whatsapp }}</label>
+            <input
+              id="settings-whatsapp"
+              type="tel"
+              formControlName="whatsApp"
+              maxlength="32"
+              dir="ltr"
+            />
+          </div>
+          <div class="field">
+            <label for="settings-address-ar">{{ copy().management.settings.addressAr }}</label>
+            <input
+              id="settings-address-ar"
+              type="text"
+              formControlName="addressAr"
+              maxlength="300"
+            />
+          </div>
+          <div class="field">
+            <label for="settings-address-en">{{ copy().management.settings.addressEn }}</label>
+            <input
+              id="settings-address-en"
+              type="text"
+              formControlName="addressEn"
+              maxlength="300"
+              dir="ltr"
+            />
+          </div>
+          <div class="field">
+            <label for="settings-hours-ar">{{ copy().management.settings.workingHoursAr }}</label>
+            <input
+              id="settings-hours-ar"
+              type="text"
+              formControlName="workingHoursAr"
+              maxlength="200"
+            />
+          </div>
+          <div class="field">
+            <label for="settings-hours-en">{{ copy().management.settings.workingHoursEn }}</label>
+            <input
+              id="settings-hours-en"
+              type="text"
+              formControlName="workingHoursEn"
+              maxlength="200"
+              dir="ltr"
+            />
+          </div>
+          <div class="field field--wide">
+            <label for="settings-about-ar">{{ copy().management.settings.aboutAr }}</label>
+            <textarea
+              id="settings-about-ar"
+              formControlName="aboutAr"
+              maxlength="2000"
+              rows="3"
+            ></textarea>
+          </div>
+          <div class="field field--wide">
+            <label for="settings-about-en">{{ copy().management.settings.aboutEn }}</label>
+            <textarea
+              id="settings-about-en"
+              formControlName="aboutEn"
+              maxlength="2000"
+              rows="3"
+              dir="ltr"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-card">
+        <h2>{{ copy().management.settings.receiptSection }}</h2>
+        <div class="field-grid">
+          <div class="field">
+            <label for="settings-footer-ar">{{ copy().management.settings.receiptFooterAr }}</label>
+            <input
+              id="settings-footer-ar"
+              type="text"
+              formControlName="receiptFooterAr"
+              maxlength="300"
+            />
+          </div>
+          <div class="field">
+            <label for="settings-footer-en">{{ copy().management.settings.receiptFooterEn }}</label>
+            <input
+              id="settings-footer-en"
+              type="text"
+              formControlName="receiptFooterEn"
+              maxlength="300"
+              dir="ltr"
+            />
+          </div>
+          <div class="field">
+            <label for="settings-tax">{{ copy().management.settings.taxPercent }}</label>
+            <input
+              id="settings-tax"
+              type="number"
+              formControlName="taxPercent"
+              min="0"
+              max="100"
+              step="0.5"
+              dir="ltr"
+            />
+          </div>
+          <div class="field">
+            <label for="settings-service">{{
+              copy().management.settings.serviceChargePercent
+            }}</label>
+            <input
+              id="settings-service"
+              type="number"
+              formControlName="serviceChargePercent"
+              min="0"
+              max="100"
+              step="0.5"
+              dir="ltr"
+            />
+          </div>
+        </div>
+        <p class="field-hint">{{ copy().management.settings.percentHint }}</p>
+      </section>
+
+      <div class="settings-actions">
+        @if (current(); as loaded) {
+          <span class="last-updated">
+            {{ copy().management.settings.lastUpdated }}:
+            {{ loaded.updatedAtUtc | date: 'medium' }}
+            @if (loaded.updatedByStaffDisplayName) {
+              — {{ copy().management.settings.updatedBy }}
+              {{ loaded.updatedByStaffDisplayName }}
+            }
+          </span>
+        }
+        <button type="submit" class="btn btn-primary" [disabled]="saving() || form.invalid">
+          {{ saving() ? copy().management.settings.saving : copy().management.settings.saveButton }}
+        </button>
+      </div>
+    </form>
+  }
 </div>

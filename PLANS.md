@@ -284,21 +284,23 @@ Rules for every task:
 
 | Task | Scope | Status |
 | --- | --- | --- |
-| Q01 | One management shell: identity, navigation, restaurant status with pause/resume, language, sign out, customer site link; the six screens move inside it | In progress |
-| Q02 | `SECURITY-ASSESSMENT.md`: framework, threat model, and P0/P1/P2 checklist (runs in parallel with Q01; no assessment or fixes yet) | In progress |
-| Q16a | Pulled forward from Q16 by the owner: library security updates only, right after Q01 and Q02, in its own commit, so backend tests and CI can prove later tasks | Planned next |
+| Q01 | One management shell: identity, navigation, restaurant status with pause/resume, language, sign out, customer site link; the six screens move inside it | Complete — 2026-12-26: 354 frontend tests pass, 0 fail; independent QA passed after one fix round |
+| Q02 | `SECURITY-ASSESSMENT.md`: framework, threat model, and P0/P1/P2 checklist (runs in parallel with Q01; no assessment or fixes yet) | Complete — 2026-12-26, commit `086cbf0` |
+| Q16a | Pulled forward from Q16 by the owner: library security updates only, right after Q01 and Q02, in its own commit, so backend tests and CI can prove later tasks | In progress |
 | Q03 | Redesign: sign-in (light instead of dark) and Home | Planned |
 | Q04 | Redesign: Operations | Planned |
 | Q05 | Redesign: Menu | Planned |
 | Q06 | Redesign: Employees | Planned |
 | Q07 | Redesign: Reports | Planned |
 | Q08 | Redesign: Settings | Planned |
+| Q08a | Restaurant identity is fully configurable, with a guided first setup (details below) | Planned |
 | Q09 | Security headers, `AllowedHosts`, and `ForwardedHeaders` | Planned |
 | Q10 | Menu import limits (request, file, and expanded size) | Planned |
 | Q11 | Mandatory TOTP two-step verification for Admin; staff session 8 hours sliding with a 12-hour absolute cap | Planned |
 | Q12 | Host gate on the server: the customer domain returns 404 for management, kitchen, cashier, and driver routes and APIs; separate staff-only domain; `noindex` | Planned |
 | Q13 | Delivery-area management: endpoint and screen; its navigation entry appears only here | Planned |
-| Q14 | Permission matrix (roles × endpoints × objects, including SignalR) and negative permission tests | Planned |
+| Q14 | Permission matrix (roles × endpoints × objects, including SignalR) and negative permission tests; employee management becomes Admin only, as `PRODUCT.md` states | Planned |
+| Q14a | Assess eight P0 checklist items before Q15: SES-01, SES-07, SES-08, ORD-02, ORD-04, WEB-01, INJ-01, INF-01 | Planned |
 | Q15 | Management audit log | Planned |
 | Q16 | Remaining library vulnerability work, secrets, and demo accounts | Planned |
 | Q18 | Payment and price integrity (details below) | Planned |
@@ -310,6 +312,37 @@ Notes and assumptions:
 - "Delivery areas" must not appear in the management navigation in any form before Q13.
 - Security work (Q09 onward) starts only after Q01 is finished and reported.
 - The owner placed Q18 after Q14 and before Q17. It runs after Q15 and Q16 because refunds need the Admin TOTP from Q11 and the audit log from Q15.
+- For Q03, from the Q01 review: pausing from the Home status card has no confirmation while the shell button asks; and the server drops pause messages while orders are open although the card reports success.
+- Owner decision (2026-12-26): employee management is Admin only. Q14 corrects the server policy with failing negative tests first, and the management navigation follows the same rule. This replaces the Manager role matrix recorded in the 2026-08-20 employee slice.
+- Owner decision (2026-12-26): the eight P0 items above are assessed right after Q14 and before Q15.
+
+### Q08a — Configurable restaurant identity
+
+Approved by the owner on 2026-12-26. Runs after Q08, because it builds on the redesigned Settings screen, and before Q09. "Bab Al Hara" is the temporary name of the current product and client, not part of the system. The name (Arabic and English), logo, colours, and contact details are edited in management or the first setup, with no code change or redeployment.
+
+Acceptance:
+
+1. No fixed restaurant name or identity appears in the customer or management screens, receipts and printing, notifications, page titles, or SEO metadata. An automated check in CI fails if one returns.
+2. A name change in Settings appears immediately in all of those places. Live test: change the name to a trial name, confirm it in the customer site, management, receipt, and page title in Arabic and English, then restore the original.
+3. The first setup of a new restaurant is a short guided flow for the name and identity.
+4. Independent QA, one commit, and a push, as for every task.
+
+Initial read-only search (2026-12-26). "Bab Al Hara" does not appear in any screen text. Most screens read the name from the restaurant profile, but not all. Items to fix or decide in this task:
+
+| Item | Place |
+| --- | --- |
+| Fixed word "المطعم" / "Restaurant" shown instead of the configured name | `customer-auth-page.html:5` and `:30`, `kitchen-page.html:7`, `customer-header.html:33` (navigation label), from `brand.name` in `translations.ts` |
+| Page title is built only on navigation, so it may keep the old or neutral name until the next navigation (to confirm). It also reads only the root route, so section titles such as "Employees" never appear | `frontend/src/app/core/restaurant/restaurant-title-strategy.ts` |
+| Fixed letter "ب" used as the logo; the configured logo is not shown | `frontend/src/app/features/customer-ordering/auth/customer-auth-page.html:29` |
+| Fixed neutral title, description, and theme colour in the served page, before the profile loads and for search engines and link previews | `frontend/src/index.html` |
+| Fixed icon in the browser tab | `frontend/public/favicon.svg` |
+| Without a logo, the initial comes from the Arabic name in English too | `frontend/src/app/core/restaurant/restaurant-profile.service.ts` |
+| The host name of the current client is the default allowed host (handled with Q09) | `backend/src/BabAlHara.Api/appsettings.json` |
+| The deployment workflow names the current client and address; a new installation needs its own values | `.github/workflows/deploy-monster.yml` |
+
+This list is a starting point; the task repeats the search, including fixed food photos and pages that are already open when the name changes.
+
+Intentional exceptions, not shown to people using the product: repository and solution names, `BabAlHara.*` namespaces and policy names, package names, database and container names, browser storage keys (`bab-al-hara.*`) and cookie names (`BabAlHara-*`), local development accounts, tests, and internal documents. Renaming storage keys or cookies would clear carts and sign people out, so it needs a separate owner decision.
 
 ### Q18 — Payment and price integrity
 

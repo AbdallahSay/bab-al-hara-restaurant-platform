@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
   NEUTRAL_RESTAURANT_PROFILE,
@@ -39,6 +39,11 @@ const ORDER: CashierOrderDto = {
 describe('OrderReceiptComponent', () => {
   let fixture: ComponentFixture<OrderReceiptComponent>;
   let profileService: RestaurantProfileService;
+
+  // The assertions below are about the Arabic receipt. The language is read from
+  // localStorage, which other specs in the same worker may have left on English.
+  beforeEach(() => localStorage.setItem('bab-al-hara.language', 'ar'));
+  afterEach(() => localStorage.removeItem('bab-al-hara.language'));
 
   async function setup(taxPercent: number): Promise<void> {
     await TestBed.configureTestingModule({

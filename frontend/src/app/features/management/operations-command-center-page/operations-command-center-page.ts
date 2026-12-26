@@ -10,13 +10,10 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 
 import { LanguageService } from '../../../core/i18n/language.service';
-import { RestaurantProfileService } from '../../../core/restaurant/restaurant-profile.service';
-import { StaffSessionService } from '../../kitchen/staff-session.service';
 import { ManagementApiService } from '../management-api.service';
 import {
   OperationsActiveOrderDto,
@@ -24,6 +21,7 @@ import {
   OperationsCommandCenterResponse,
   OperationsSummaryDto,
 } from '../management.models';
+import { ManagementIcon } from '../management-icon/management-icon';
 import { OperationsRealtimeService } from '../operations-realtime.service';
 
 export type StatusFilter =
@@ -33,7 +31,7 @@ export type FulfillmentFilter = 'ALL' | 'Takeaway' | 'Delivery';
 @Component({
   selector: 'app-operations-command-center-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, FormsModule, ManagementIcon],
   templateUrl: './operations-command-center-page.html',
   styleUrls: ['./operations-command-center-page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,13 +40,10 @@ export class OperationsCommandCenterPage implements OnInit {
   private readonly managementApi = inject(ManagementApiService);
   private readonly realtime = inject(OperationsRealtimeService);
   private readonly languageService = inject(LanguageService);
-  private readonly session = inject(StaffSessionService);
-  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly language = this.languageService;
   readonly copy = this.languageService.copy;
-  protected readonly profile = inject(RestaurantProfileService);
   readonly realtimeStatus = this.realtime.status;
 
   // Data state
@@ -199,17 +194,6 @@ export class OperationsCommandCenterPage implements OnInit {
         this.loading.set(false);
         this.refreshing.set(false);
       },
-    });
-  }
-
-  setLanguage(lang: 'ar' | 'en'): void {
-    this.languageService.setLanguage(lang);
-  }
-
-  signOut(): void {
-    this.session.signOutManagement().subscribe({
-      next: () => this.router.navigate(['/management/sign-in']),
-      error: () => this.router.navigate(['/management/sign-in']),
     });
   }
 

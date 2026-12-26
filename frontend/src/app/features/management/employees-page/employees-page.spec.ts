@@ -6,7 +6,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EmployeesPage } from './employees-page';
 import { EmployeeApiService } from '../employee-api.service';
-import { StaffSessionService } from '../../kitchen/staff-session.service';
 import { APP_ENVIRONMENT } from '../../../core/config/app-environment';
 import { EmployeeManagementDto } from '../employee.models';
 
@@ -46,25 +45,17 @@ describe('EmployeesPage', () => {
   let apiMock: {
     getEmployees: ReturnType<typeof vi.fn>;
   };
-  let sessionMock: {
-    signOutManagement: ReturnType<typeof vi.fn>;
-  };
 
   beforeEach(async () => {
     apiMock = {
       getEmployees: vi.fn().mockReturnValue(of(mockEmployees)),
     };
-    sessionMock = {
-      signOutManagement: vi.fn().mockReturnValue(of(undefined)),
-    };
-
     await TestBed.configureTestingModule({
       imports: [EmployeesPage],
       providers: [
         provideHttpClient(),
         provideRouter([]),
         { provide: EmployeeApiService, useValue: apiMock },
-        { provide: StaffSessionService, useValue: sessionMock },
         { provide: APP_ENVIRONMENT, useValue: { apiBaseUrl: '' } },
       ],
     }).compileComponents();
@@ -81,7 +72,7 @@ describe('EmployeesPage', () => {
     expect(component.state()).toBe('ready');
   });
 
-  it('should render page title, management header and employee table', () => {
+  it('should render page title and employee table', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.page-title')?.textContent).toContain(
       component.copy().employees.title,

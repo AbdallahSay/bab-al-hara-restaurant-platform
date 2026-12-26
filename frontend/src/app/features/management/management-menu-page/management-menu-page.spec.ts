@@ -3,7 +3,6 @@ import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { StaffSessionService } from '../../kitchen/staff-session.service';
 import { ManagementApiService } from '../management-api.service';
 import { CategoryManagementDto, MenuItemManagementDto } from '../management.models';
 import { ManagementMenuPage } from './management-menu-page';
@@ -23,10 +22,6 @@ describe('ManagementMenuPage', () => {
     toggleMenuItemStatus: ReturnType<typeof vi.fn>;
     uploadMenuItemImage: ReturnType<typeof vi.fn>;
     deleteMenuItemImage: ReturnType<typeof vi.fn>;
-  };
-  let sessionMock: {
-    signOut: ReturnType<typeof vi.fn>;
-    signOutManagement: ReturnType<typeof vi.fn>;
   };
 
   const MOCK_CATEGORIES: CategoryManagementDto[] = [
@@ -75,18 +70,9 @@ describe('ManagementMenuPage', () => {
       uploadMenuItemImage: vi.fn(),
       deleteMenuItemImage: vi.fn(),
     };
-    sessionMock = {
-      signOut: vi.fn().mockReturnValue(of(undefined)),
-      signOutManagement: vi.fn().mockReturnValue(of(undefined)),
-    };
-
     await TestBed.configureTestingModule({
       imports: [ManagementMenuPage],
-      providers: [
-        provideRouter([]),
-        { provide: ManagementApiService, useValue: apiMock },
-        { provide: StaffSessionService, useValue: sessionMock },
-      ],
+      providers: [provideRouter([]), { provide: ManagementApiService, useValue: apiMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManagementMenuPage);

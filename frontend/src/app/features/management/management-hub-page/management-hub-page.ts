@@ -8,12 +8,10 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
 import { LanguageService } from '../../../core/i18n/language.service';
-import { RestaurantProfileService } from '../../../core/restaurant/restaurant-profile.service';
-import { StaffSessionService } from '../../kitchen/staff-session.service';
 import { ManagementApiService } from '../management-api.service';
 import { CategoryManagementDto, MenuItemManagementDto } from '../management.models';
 import { RestaurantStatusCardComponent } from '../restaurant-status-card/restaurant-status-card.component';
@@ -28,13 +26,10 @@ import { RestaurantStatusCardComponent } from '../restaurant-status-card/restaur
 })
 export class ManagementHubPage implements OnInit {
   private readonly api = inject(ManagementApiService);
-  private readonly session = inject(StaffSessionService);
-  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly language = inject(LanguageService);
   protected readonly copy = this.language.copy;
-  protected readonly profile = inject(RestaurantProfileService);
 
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
@@ -93,19 +88,5 @@ export class ManagementHubPage implements OnInit {
           this.setupIncomplete.set(false);
         },
       });
-  }
-
-  signOut(): void {
-    this.session
-      .signOutManagement()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => void this.router.navigate(['/management/sign-in']),
-        error: () => void this.router.navigate(['/management/sign-in']),
-      });
-  }
-
-  setLanguage(lang: 'ar' | 'en'): void {
-    this.language.setLanguage(lang);
   }
 }

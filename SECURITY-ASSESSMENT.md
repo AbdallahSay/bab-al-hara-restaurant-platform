@@ -144,7 +144,7 @@ The policy column is what the code declares. Whether it is enforced correctly is
 | Guest customer                        | Own order through the tracking cookie                           |
 | Registered customer                   | Own profile and orders                                          |
 | Kitchen, Cashier, Driver              | Own operational actions; a driver sees only assigned deliveries |
-| Manager                               | Management, without control over Manager or Admin accounts      |
+| Manager                               | Management, without employee accounts (D-16)                    |
 | Admin                                 | Everything in management, including privileged accounts         |
 | Former or disabled employee           | None                                                            |
 | Person using an unattended device     | None                                                            |
@@ -253,7 +253,7 @@ Fuzzing targets: CSV quoting, delimiters, and encodings; XLSX containers, shared
 
 ## 7. Permission matrix
 
-This is the expected result to test, derived from `PRODUCT.md` and the declared policies, which differ on employee accounts (D-16). It is not a statement of current behaviour. Abbreviations: Y allowed, N denied, Own means only the actor's own or assigned object.
+This is the expected result to test, derived from `PRODUCT.md` and the declared policies; where they differ on employee accounts, `PRODUCT.md` applies (D-16). It is not a statement of current behaviour. Abbreviations: Y allowed, N denied, Own means only the actor's own or assigned object.
 
 | Resource and action                                                 | Anon | Guest | Customer | Kitchen | Cashier | Driver | Manager | Admin |
 | ------------------------------------------------------------------- | ---- | ----- | -------- | ------- | ------- | ------ | ------- | ----- |
@@ -277,8 +277,8 @@ This is the expected result to test, derived from `PRODUCT.md` and the declared 
 | Manage delivery areas (planned feature)                             | N    | N     | N        | N       | N       | N      | Y       | Y     |
 | Reports, operations, inquiries                                      | N    | N     | N        | N       | N       | N      | Y       | Y     |
 | Restaurant status, profile, logo                                    | N    | N     | N        | N       | N       | N      | Y       | Y     |
-| List employees                                                      | N    | N     | N        | N       | N       | N      | Y       | Y     |
-| Change Kitchen, Cashier, Driver staff                               | N    | N     | N        | N       | N       | N      | Y       | Y     |
+| List employees (Admin only, D-16)                                   | N    | N     | N        | N       | N       | N      | N       | Y     |
+| Change Kitchen, Cashier, Driver staff (Admin only, D-16)            | N    | N     | N        | N       | N       | N      | N       | Y     |
 | Change Manager or Admin accounts                                    | N    | N     | N        | N       | N       | N      | N       | Y     |
 | Refund or cancel a payment (planned, Q18)                           | N    | N     | N        | N       | N       | N      | N       | Y     |
 | Payment reconciliation report (planned, Q18; roles to be confirmed) | N    | N     | N        | N       | N       | N      | N       | Y     |
@@ -320,7 +320,7 @@ References use Top 10:2025 (`A01` to `A10`), API Top 10:2023 (`API1` to `API10`)
 | AUTHZ-01 | Every endpoint and method matches the role matrix, including alias routes                                                                                                                                                                                           | A01, API5, ASVS 8.2.1                    | Not assessed | None     |
 | AUTHZ-02 | Customers, guests, and drivers can reach only their own objects                                                                                                                                                                                                     | A01, API1, ASVS 8.2.2                    | Not assessed | None     |
 | AUTHZ-03 | Each hub rejects wrong roles at negotiation and connection, and group joins are authorised                                                                                                                                                                          | A01, API5, ASVS 8.2.1                    | Not assessed | None     |
-| AUTHZ-04 | A Manager cannot create, promote to, change, disable, or reset a Manager or Admin                                                                                                                                                                                   | A01, API5, ASVS 8.2.1, 8.2.2             | Not assessed | None     |
+| AUTHZ-04 | Only an Admin can list, create, change, disable, or reset employee accounts; every such request from a Manager is refused                                                                                                                                           | A01, API5, ASVS 8.2.1, 8.2.2             | Not assessed | None     |
 | AUTHZ-06 | Open SignalR connections lose access after disable, role change, reset, sign-out, and expiry                                                                                                                                                                        | A01, A07, ASVS 7.4.2, 7.4.3, 8.3.2 (L3)  | Not assessed | None     |
 | SES-01   | Brute-force and credential-stuffing controls apply equally on every sign-in route                                                                                                                                                                                   | A07, API2, ASVS 6.3.1, 6.3.4             | Not assessed | None     |
 | SES-02   | Admin cannot obtain a management session on any route without TOTP                                                                                                                                                                                                  | A07, API2, ASVS 6.3.3                    | Not assessed | None     |
@@ -411,21 +411,22 @@ References use Top 10:2025 (`A01` to `A10`), API Top 10:2023 (`API1` to `API10`)
 
 The order is the approved Q01–Q18 list in `PLANS.md`. One task at a time, one commit each, tests green before the next. No security fix has started.
 
-| Task | Scope                                                     | Acceptance summary                                                                                                                     | Checklist                        | Control status |
-| ---- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | -------------- |
-| Q16a | Library security updates (pulled forward)                 | Only the affected libraries are updated; audits, tests, and builds pass                                                                | SUP-01                           | Not assessed   |
-| Q09  | Security headers                                          | CSP and other headers present on pages, APIs, files, errors, and 404s; both languages and SignalR still work                           | WEB-02, WEB-03                   | Not assessed   |
-| Q09  | `AllowedHosts`, `ForwardedHeaders`                        | Unknown hosts refused; forwarded values ignored unless sent by the trusted proxy                                                       | NET-01, NET-02, NET-04, NET-05   | Not assessed   |
-| Q10  | Menu import limits                                        | Request, uncompressed, entry, row, and column limits are tested at and above each limit                                                | FILE-01, FILE-02, FILE-03        | Not assessed   |
-| Q11  | Mandatory TOTP for Admin                                  | No Admin session on any sign-in route without a valid second step; enrolment and recovery tested                                       | SES-02, SES-10, SES-11           | Not assessed   |
-| Q11  | Staff session limits                                      | 8 hours sliding and a 12-hour absolute cap, for HTTP and open SignalR connections                                                      | SES-04, SES-06, AUTHZ-06         | Not assessed   |
-| Q12  | Host gate on the server                                   | Customer domain returns 404 for management, kitchen, cashier, and driver routes, APIs, and hubs; separate staff-only domain; `noindex` | NET-03, NET-06                   | Not assessed   |
-| Q13  | Delivery-area management                                  | Endpoint and screen; navigation entry appears only here; Manager and Admin only; fee and time validated on the server                  | AUTHZ-07                         | Not assessed   |
-| Q14  | Permission matrix and negative tests                      | The section 7 matrix runs in CI and fails when a route or hub is missing from it                                                       | AUTHZ-01 to AUTHZ-08             | Not assessed   |
-| Q15  | Management audit log                                      | Each management change produces one complete record without secrets                                                                    | LOG-01, LOG-02, ORD-05           | Not assessed   |
-| Q16  | Remaining library vulnerabilities, secrets, demo accounts | Scans cover npm, NuGet, images, and history, and fail on the agreed severity; demo accounts cannot reach a real installation           | SUP-01, SUP-02, SEC-01, SEC-02   | Not assessed   |
-| Q18  | Payment and price integrity                               | Tampering, forged, replayed, and duplicate webhook, and amount-mismatch tests all pass; cash payment is unchanged                      | ORD-01, ORD-03, PAY-01 to PAY-07 | Not assessed   |
-| Q17  | Documented release                                        | Every P0 and P1 row has a status with evidence, or a risk accepted by the owner                                                        | All                              | Not assessed   |
+| Task | Scope                                                     | Acceptance summary                                                                                                                                                   | Checklist                                                      | Control status |
+| ---- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | -------------- |
+| Q16a | Library security updates (pulled forward)                 | Only the affected libraries are updated; audits, tests, and builds pass                                                                                              | SUP-01                                                         | Not assessed   |
+| Q09  | Security headers                                          | CSP and other headers present on pages, APIs, files, errors, and 404s; both languages and SignalR still work                                                         | WEB-02, WEB-03                                                 | Not assessed   |
+| Q09  | `AllowedHosts`, `ForwardedHeaders`                        | Unknown hosts refused; forwarded values ignored unless sent by the trusted proxy                                                                                     | NET-01, NET-02, NET-04, NET-05                                 | Not assessed   |
+| Q10  | Menu import limits                                        | Request, uncompressed, entry, row, and column limits are tested at and above each limit                                                                              | FILE-01, FILE-02, FILE-03                                      | Not assessed   |
+| Q11  | Mandatory TOTP for Admin                                  | No Admin session on any sign-in route without a valid second step; enrolment and recovery tested                                                                     | SES-02, SES-10, SES-11                                         | Not assessed   |
+| Q11  | Staff session limits                                      | 8 hours sliding and a 12-hour absolute cap, for HTTP and open SignalR connections                                                                                    | SES-04, SES-06, AUTHZ-06                                       | Not assessed   |
+| Q12  | Host gate on the server                                   | Customer domain returns 404 for management, kitchen, cashier, and driver routes, APIs, and hubs; separate staff-only domain; `noindex`                               | NET-03, NET-06                                                 | Not assessed   |
+| Q13  | Delivery-area management                                  | Endpoint and screen; navigation entry appears only here; Manager and Admin only; fee and time validated on the server                                                | AUTHZ-07                                                       | Not assessed   |
+| Q14  | Permission matrix and negative tests                      | The section 7 matrix runs in CI and fails when a route or hub is missing from it; employee management is limited to Admin (D-16), proven by refused Manager requests | AUTHZ-01 to AUTHZ-08                                           | Not assessed   |
+| Q14a | Assessment of eight P0 items                              | Each item gets a status with evidence before Q15 starts; confirmed findings follow section 5                                                                         | SES-01, SES-07, SES-08, ORD-02, ORD-04, WEB-01, INJ-01, INF-01 | Not assessed   |
+| Q15  | Management audit log                                      | Each management change produces one complete record without secrets                                                                                                  | LOG-01, LOG-02, ORD-05                                         | Not assessed   |
+| Q16  | Remaining library vulnerabilities, secrets, demo accounts | Scans cover npm, NuGet, images, and history, and fail on the agreed severity; demo accounts cannot reach a real installation                                         | SUP-01, SUP-02, SEC-01, SEC-02                                 | Not assessed   |
+| Q18  | Payment and price integrity                               | Tampering, forged, replayed, and duplicate webhook, and amount-mismatch tests all pass; cash payment is unchanged                                                    | ORD-01, ORD-03, PAY-01 to PAY-07                               | Not assessed   |
+| Q17  | Documented release                                        | Every P0 and P1 row has a status with evidence, or a risk accepted by the owner                                                                                      | All                                                            | Not assessed   |
 
 Dependencies:
 
@@ -440,25 +441,25 @@ Reading the code produced questions to verify. This repository is public, so the
 
 ## 11. Open decisions for the owner
 
-| ID   | Decision                                                                                                                                                                                      | Needed before      |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| D-01 | **Decided 2026-12-26:** leads and proofs stay outside this public repository; only the framework and neutral statuses are published here                                                      | Done               |
-| D-02 | The exact customer and staff domain names, and whether they share one registrable domain                                                                                                      | Q12                |
-| D-03 | Which reverse proxy is supported for self-installed setups, and whether local-network use without HTTPS is allowed                                                                            | Q09, Q12           |
-| D-04 | Import limits: maximum file size and uncompressed size                                                                                                                                        | Q10                |
-| D-05 | Audit log: retention period, and who may read it                                                                                                                                              | Q15                |
-| D-06 | Demo data: refuse it in Production entirely, or allow it only on an empty, clearly marked demo installation                                                                                   | Q16                |
-| D-07 | TOTP recovery when an Admin loses the device, including an installation with a single Admin                                                                                                   | Q11                |
-| D-08 | Level 2 (`v5.0.0-6.3.3`) expects a second factor more widely than Admin. Extend it to Manager and other staff, or accept the difference?                                                      | Q11                |
-| D-09 | How quickly must a disabled employee lose access: immediately, or within a stated number of minutes?                                                                                          | Q11                |
-| D-10 | Whether the 30-day customer session stays as it is. The approved 12-hour cap is for staff only                                                                                                | SES-12             |
-| D-11 | A staging copy for OWASP ZAP: where it runs and who pays for it                                                                                                                               | DAST               |
-| D-12 | Whether a push to `main` should keep deploying automatically, or wait for checks and an approval                                                                                              | SUP-03             |
-| D-13 | Retention period for customer orders, contact messages, and accounts                                                                                                                          | DATA-01            |
-| D-14 | Malware scanning of uploads (`v5.0.0-5.4.3`): add a scanner, or accept re-encoding and strict types instead                                                                                   | FILE-05            |
-| D-15 | Payment provider, merchant account, keys, and costs, decided by the owner or the client                                                                                                       | Q18 (gateway part) |
-| D-16 | Employee accounts: `PRODUCT.md` lists them as an Admin addition, while the declared policy lets a Manager manage Kitchen, Cashier, and Driver accounts. Section 7 follows the declared policy | Q14                |
-| D-17 | SES-01, SES-07, SES-08, ORD-02, ORD-04, WEB-01, INJ-01, and INF-01 are P0 but belong to no task before Q17. Proposal: assess them right after Q14, before Q15                                 | Q14                |
+| ID   | Decision                                                                                                                                                   | Needed before      |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| D-01 | **Decided 2026-12-26:** leads and proofs stay outside this public repository; only the framework and neutral statuses are published here                   | Done               |
+| D-02 | The exact customer and staff domain names, and whether they share one registrable domain                                                                   | Q12                |
+| D-03 | Which reverse proxy is supported for self-installed setups, and whether local-network use without HTTPS is allowed                                         | Q09, Q12           |
+| D-04 | Import limits: maximum file size and uncompressed size                                                                                                     | Q10                |
+| D-05 | Audit log: retention period, and who may read it                                                                                                           | Q15                |
+| D-06 | Demo data: refuse it in Production entirely, or allow it only on an empty, clearly marked demo installation                                                | Q16                |
+| D-07 | TOTP recovery when an Admin loses the device, including an installation with a single Admin                                                                | Q11                |
+| D-08 | Level 2 (`v5.0.0-6.3.3`) expects a second factor more widely than Admin. Extend it to Manager and other staff, or accept the difference?                   | Q11                |
+| D-09 | How quickly must a disabled employee lose access: immediately, or within a stated number of minutes?                                                       | Q11                |
+| D-10 | Whether the 30-day customer session stays as it is. The approved 12-hour cap is for staff only                                                             | SES-12             |
+| D-11 | A staging copy for OWASP ZAP: where it runs and who pays for it                                                                                            | DAST               |
+| D-12 | Whether a push to `main` should keep deploying automatically, or wait for checks and an approval                                                           | SUP-03             |
+| D-13 | Retention period for customer orders, contact messages, and accounts                                                                                       | DATA-01            |
+| D-14 | Malware scanning of uploads (`v5.0.0-5.4.3`): add a scanner, or accept re-encoding and strict types instead                                                | FILE-05            |
+| D-15 | Payment provider, merchant account, keys, and costs, decided by the owner or the client                                                                    | Q18 (gateway part) |
+| D-16 | **Decided 2026-12-26:** employee management is Admin only, as `PRODUCT.md` states. The declared policy differs and is corrected in Q14 with negative tests | Done               |
+| D-17 | **Decided 2026-12-26:** SES-01, SES-07, SES-08, ORD-02, ORD-04, WEB-01, INJ-01, and INF-01 are assessed in Q14a, right after Q14 and before Q15            | Done               |
 
 ## 12. Sources
 

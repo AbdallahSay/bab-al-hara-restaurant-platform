@@ -1,17 +1,22 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
+  effect,
   inject,
   OnInit,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { LanguageService } from '../../../core/i18n/language.service';
-import { ManagementApiService } from '../management-api.service';
-import { RestaurantControlDto, UpdateRestaurantControlRequest } from '../management.models';
+import { RestaurantControlDto } from '../management.models';
+import { RestaurantControlStore } from '../restaurant-control.store';
+
+const MESSAGE_FIELDS = ['pauseMessageAr', 'pauseMessageEn'] as const;
 
 @Component({
   selector: 'app-restaurant-status-card',
@@ -22,17 +27,22 @@ import { RestaurantControlDto, UpdateRestaurantControlRequest } from '../managem
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RestaurantStatusCardComponent implements OnInit {
-  private readonly api = inject(ManagementApiService);
   private readonly destroyRef = inject(DestroyRef);
 
+  protected readonly control = inject(RestaurantControlStore);
   protected readonly language = inject(LanguageService);
   protected readonly copy = this.language.copy;
 
-  protected readonly loading = signal(true);
+  /** The server version this form is based on; its row version guards the save. */
+  protected readonly currentStatus = signal<RestaurantControlDto | null>(null);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly successMessage = signal<string | null>(null);
-  protected readonly currentStatus = signal<RestaurantControlDto | null>(null);
+
+  /** Without a known server status there is nothing truthful to edit. */
+  protected readonly ready = computed(
+    () => this.control.status() !== null && this.currentStatus() !== null,
+  );
 
   protected readonly form = new FormGroup({
     acceptingOrders: new FormControl<boolean>(true, { nonNullable: true }),
@@ -46,70 +56,105 @@ export class RestaurantStatusCardComponent implements OnInit {
     }),
   });
 
-  ngOnInit(): void {
-    this.loadStatus();
+  constructor() {
+    effect(() => {
+      const status = this.control.status();
+      if (status && status !== this.currentStatus()) {
+        untracked(() => this.follow(status));
+      }
+    });
   }
 
+  ngOnInit(): void {
+    this.control.load();
+  }
+
+  /** Discards unsaved edits and shows the current server state. */
   loadStatus(): void {
-    this.loading.set(true);
     this.error.set(null);
-    this.api
-      .getRestaurantControlStatus()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (status) => {
-          this.currentStatus.set(status);
-          this.form.patchValue({
-            acceptingOrders: status.acceptingOrders,
-            pauseMessageAr: status.pauseMessageAr ?? '',
-            pauseMessageEn: status.pauseMessageEn ?? '',
-          });
-          this.loading.set(false);
-        },
-        error: () => {
-          this.error.set(this.copy().management.errors.loadFailed);
-          this.loading.set(false);
-        },
-      });
+    this.successMessage.set(null);
+    this.form.markAsPristine();
+    this.currentStatus.set(null);
+    this.control.load();
   }
 
   save(): void {
-    if (this.saving() || this.form.invalid) return;
+    const base = this.currentStatus();
+    if (!base || this.saving() || this.control.updating() || this.form.invalid) return;
 
     this.saving.set(true);
     this.error.set(null);
     this.successMessage.set(null);
 
-    const formVal = this.form.getRawValue();
-    const req: UpdateRestaurantControlRequest = {
-      acceptingOrders: formVal.acceptingOrders,
-      pauseMessageAr: formVal.pauseMessageAr.trim() || null,
-      pauseMessageEn: formVal.pauseMessageEn.trim() || null,
-      rowVersion: this.currentStatus()?.rowVersion ?? null,
-    };
+    const sent = this.form.getRawValue();
 
-    this.api
-      .updateRestaurantControlStatus(req)
+    this.control
+      .save({
+        acceptingOrders: sent.acceptingOrders,
+        pauseMessageAr: sent.pauseMessageAr.trim() || null,
+        pauseMessageEn: sent.pauseMessageEn.trim() || null,
+        rowVersion: base.rowVersion,
+      })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (updated) => {
-          this.currentStatus.set(updated);
-          this.form.patchValue({
-            acceptingOrders: updated.acceptingOrders,
-            pauseMessageAr: updated.pauseMessageAr ?? '',
-            pauseMessageEn: updated.pauseMessageEn ?? '',
-          });
-          this.saving.set(false);
-          this.successMessage.set(this.copy().management.restaurantControl.savedSuccess);
-        },
-        error: (err) => {
-          this.saving.set(false);
-          if (err.status === 409) {
-            this.error.set(this.copy().management.restaurantControl.staleError);
-          } else {
-            this.error.set(this.copy().management.restaurantControl.saveError);
+      .subscribe((outcome) => {
+        this.saving.set(false);
+        const status = this.control.status();
+
+        if (outcome === 'saved' && status) {
+          // Anything typed while the save was running stays an unsaved edit.
+          for (const control of Object.keys(sent) as (keyof typeof sent)[]) {
+            if (this.form.controls[control].value === sent[control]) {
+              this.form.controls[control].markAsPristine();
+            }
           }
-        },
+          this.adopt(status);
+          this.successMessage.set(this.copy().management.restaurantControl.savedSuccess);
+        } else if (outcome === 'conflict') {
+          this.error.set(this.copy().management.restaurantControl.staleError);
+        } else {
+          this.error.set(this.copy().management.restaurantControl.saveError);
+        }
       });
+  }
+
+  /**
+   * Follows a status that was changed or reloaded outside this form. Unsaved
+   * text is kept. If the server text under that unsaved edit changed as well,
+   * the form keeps its old row version, so saving cannot silently overwrite it.
+   */
+  private follow(status: RestaurantControlDto): void {
+    const base = this.currentStatus();
+    const switchChanged = base?.acceptingOrders !== status.acceptingOrders;
+    if (switchChanged) {
+      this.form.controls.acceptingOrders.markAsPristine();
+      this.successMessage.set(null);
+    }
+
+    const textConflict =
+      base !== null &&
+      MESSAGE_FIELDS.some(
+        (field) => this.form.controls[field].dirty && base[field] !== status[field],
+      );
+    if (textConflict) {
+      this.patchPristine('acceptingOrders', status.acceptingOrders);
+      this.error.set(this.copy().management.restaurantControl.staleError);
+      return;
+    }
+
+    this.adopt(status);
+  }
+
+  private adopt(status: RestaurantControlDto): void {
+    this.currentStatus.set(status);
+    this.patchPristine('acceptingOrders', status.acceptingOrders);
+    for (const field of MESSAGE_FIELDS) {
+      this.patchPristine(field, status[field] ?? '');
+    }
+  }
+
+  private patchPristine(field: keyof typeof this.form.controls, value: string | boolean): void {
+    if (this.form.controls[field].pristine) {
+      this.form.patchValue({ [field]: value });
+    }
   }
 }

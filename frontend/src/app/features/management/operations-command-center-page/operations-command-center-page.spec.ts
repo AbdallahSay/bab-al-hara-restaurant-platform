@@ -3,7 +3,6 @@ import { provideRouter } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { StaffSessionService } from '../../kitchen/staff-session.service';
 import { ManagementApiService } from '../management-api.service';
 import {
   OperationsActiveOrderDto,
@@ -24,9 +23,6 @@ describe('OperationsCommandCenterPage', () => {
 
   let apiMock: {
     getOperationsSnapshot: ReturnType<typeof vi.fn>;
-  };
-  let sessionMock: {
-    signOutManagement: ReturnType<typeof vi.fn>;
   };
   let realtimeMock: {
     start: ReturnType<typeof vi.fn>;
@@ -204,9 +200,6 @@ describe('OperationsCommandCenterPage', () => {
     apiMock = {
       getOperationsSnapshot: vi.fn().mockReturnValue(of(MOCK_RESPONSE)),
     };
-    sessionMock = {
-      signOutManagement: vi.fn().mockReturnValue(of(undefined)),
-    };
     realtimeMock = {
       start: vi.fn().mockResolvedValue(undefined),
       stop: vi.fn().mockResolvedValue(undefined),
@@ -223,7 +216,6 @@ describe('OperationsCommandCenterPage', () => {
       providers: [
         provideRouter([]),
         { provide: ManagementApiService, useValue: apiMock },
-        { provide: StaffSessionService, useValue: sessionMock },
         { provide: OperationsRealtimeService, useValue: realtimeMock },
       ],
     }).compileComponents();
@@ -243,6 +235,17 @@ describe('OperationsCommandCenterPage', () => {
     expect(component.attentionItems().length).toBe(2);
     expect(component.activeOrders().length).toBe(3);
     expect(component.loading()).toBe(false);
+  });
+
+  it('keeps the live-connection indicator and the refresh button in the title row', () => {
+    const titleRow = (fixture.nativeElement as HTMLElement).querySelector('.ops-title-row')!;
+    expect(titleRow.querySelector('.realtime-indicator--connected')?.textContent).toContain(
+      component.copy().management.operations.realtimeConnected,
+    );
+
+    apiMock.getOperationsSnapshot.mockClear();
+    titleRow.querySelector<HTMLButtonElement>('.refresh-btn')!.click();
+    expect(apiMock.getOperationsSnapshot).toHaveBeenCalledTimes(1);
   });
 
   it('should filter active orders by status', () => {

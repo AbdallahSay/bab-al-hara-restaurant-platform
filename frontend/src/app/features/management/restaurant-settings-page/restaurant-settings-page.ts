@@ -9,21 +9,19 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
 
 import { LanguageService } from '../../../core/i18n/language.service';
 import {
   PublicRestaurantProfile,
   RestaurantProfileService,
 } from '../../../core/restaurant/restaurant-profile.service';
-import { StaffSessionService } from '../../kitchen/staff-session.service';
 import { ManagementApiService } from '../management-api.service';
 import { RestaurantProfileDto, UpdateRestaurantProfileRequest } from '../management.models';
 
 @Component({
   selector: 'app-restaurant-settings-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './restaurant-settings-page.html',
   styleUrl: './restaurant-settings-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,8 +29,6 @@ import { RestaurantProfileDto, UpdateRestaurantProfileRequest } from '../managem
 export class RestaurantSettingsPage implements OnInit {
   private readonly api = inject(ManagementApiService);
   private readonly profileService = inject(RestaurantProfileService);
-  private readonly session = inject(StaffSessionService);
-  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly language = inject(LanguageService);
@@ -241,20 +237,6 @@ export class RestaurantSettingsPage implements OnInit {
           this.error.set(this.copy().management.settings.logoError);
         },
       });
-  }
-
-  signOut(): void {
-    this.session
-      .signOutManagement()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => void this.router.navigate(['/management/sign-in']),
-        error: () => void this.router.navigate(['/management/sign-in']),
-      });
-  }
-
-  setLanguage(lang: 'ar' | 'en'): void {
-    this.language.setLanguage(lang);
   }
 
   private applyLoadedProfile(profile: RestaurantProfileDto): void {

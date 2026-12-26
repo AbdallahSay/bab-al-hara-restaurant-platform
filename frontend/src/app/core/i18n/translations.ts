@@ -474,13 +474,33 @@ export interface UiCopy {
     readonly password: string;
     readonly signOut: string;
     readonly overview: string;
-    readonly navHub: string;
     readonly navMenu: string;
-    readonly navOperations: string;
-    readonly navEmployees: string;
-    readonly navReports: string;
-    readonly navSettings: string;
-    readonly viewCustomerMenu: string;
+    readonly shell: {
+      readonly skipToContent: string;
+      readonly navLabel: string;
+      readonly home: string;
+      readonly operations: string;
+      readonly menu: string;
+      readonly employees: string;
+      readonly reports: string;
+      readonly settings: string;
+      readonly customerSite: string;
+      readonly languageLabel: string;
+      readonly statusLabel: string;
+      readonly statusLoading: string;
+      readonly statusLoadFailed: string;
+      readonly accepting: string;
+      readonly paused: string;
+      readonly pauseOrders: string;
+      readonly resumeOrders: string;
+      readonly updating: string;
+      readonly statusConflict: string;
+      readonly statusUpdateFailed: string;
+      readonly confirmPauseTitle: string;
+      readonly confirmPauseBody: string;
+      readonly confirmPauseYes: string;
+      readonly confirmPauseNo: string;
+    };
     readonly operations: {
       readonly title: string;
       readonly subtitle: string;
@@ -1611,13 +1631,33 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       password: 'كلمة المرور',
       signOut: 'تسجيل الخروج',
       overview: 'نظرة عامة',
-      navHub: 'مركز الإدارة',
       navMenu: 'إدارة القائمة والأصناف',
-      navOperations: 'مركز العمليات',
-      navEmployees: 'إدارة الموظفين',
-      navReports: 'التقارير والإحصائيات',
-      navSettings: 'إعدادات المطعم',
-      viewCustomerMenu: 'عرض قائمة العملاء',
+      shell: {
+        skipToContent: 'انتقل إلى المحتوى',
+        navLabel: 'أقسام الإدارة',
+        home: 'الرئيسية',
+        operations: 'العمليات',
+        menu: 'القائمة',
+        employees: 'الموظفون',
+        reports: 'التقارير',
+        settings: 'الإعدادات',
+        customerSite: 'موقع العميل',
+        languageLabel: 'اللغة',
+        statusLabel: 'حالة المطعم',
+        statusLoading: 'جاري التحقق من حالة المطعم…',
+        statusLoadFailed: 'تعذر تحميل حالة المطعم.',
+        accepting: 'نستقبل الطلبات',
+        paused: 'الطلبات متوقفة',
+        pauseOrders: 'إيقاف الطلبات',
+        resumeOrders: 'استئناف الطلبات',
+        updating: 'جاري التحديث…',
+        statusConflict: 'تغيرت حالة المطعم من مكان آخر. هذه هي الحالة الحالية.',
+        statusUpdateFailed: 'تعذر تحديث الحالة. حاول مرة أخرى.',
+        confirmPauseTitle: 'إيقاف استقبال الطلبات؟',
+        confirmPauseBody: 'لن يتمكن العملاء من إرسال طلبات جديدة حتى تستأنف الاستقبال.',
+        confirmPauseYes: 'نعم، أوقف الطلبات',
+        confirmPauseNo: 'لا، استمر في الاستقبال',
+      },
       operations: {
         title: 'مركز قيادة العمليات',
         subtitle: 'المتابعة المباشرة والتدخل الفوري لطلبات المطعم',
@@ -2772,13 +2812,33 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       password: 'Password',
       signOut: 'Sign Out',
       overview: 'Overview',
-      navHub: 'Management Hub',
       navMenu: 'Menu & Catalog',
-      navOperations: 'Operations Center',
-      navEmployees: 'Employees',
-      navReports: 'Reports & Analytics',
-      navSettings: 'Restaurant Settings',
-      viewCustomerMenu: 'View Customer Menu',
+      shell: {
+        skipToContent: 'Skip to content',
+        navLabel: 'Management sections',
+        home: 'Home',
+        operations: 'Operations',
+        menu: 'Menu',
+        employees: 'Employees',
+        reports: 'Reports',
+        settings: 'Settings',
+        customerSite: 'Customer site',
+        languageLabel: 'Language',
+        statusLabel: 'Restaurant status',
+        statusLoading: 'Checking the restaurant status…',
+        statusLoadFailed: 'Could not load the restaurant status.',
+        accepting: 'Accepting orders',
+        paused: 'Orders paused',
+        pauseOrders: 'Pause orders',
+        resumeOrders: 'Resume orders',
+        updating: 'Updating…',
+        statusConflict: 'The status was changed elsewhere. This is the current status.',
+        statusUpdateFailed: 'Could not update the status. Please try again.',
+        confirmPauseTitle: 'Pause new orders?',
+        confirmPauseBody: 'Customers will not be able to send new orders until you resume.',
+        confirmPauseYes: 'Yes, pause orders',
+        confirmPauseNo: 'No, keep accepting',
+      },
       operations: {
         title: 'Operations Command Center',
         subtitle: 'Live operational monitoring and order intervention',

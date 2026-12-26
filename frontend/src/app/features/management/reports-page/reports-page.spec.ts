@@ -4,7 +4,6 @@ import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LanguageService } from '../../../core/i18n/language.service';
-import { StaffSessionService } from '../../kitchen/staff-session.service';
 import { ManagementApiService } from '../management-api.service';
 import { ManagementReportResponse } from '../management.models';
 import { ReportsPage } from './reports-page';
@@ -14,7 +13,6 @@ describe('ReportsPage', () => {
   let fixture: ComponentFixture<ReportsPage>;
   let managementApiMock: { getReports: ReturnType<typeof vi.fn> };
   let languageService: LanguageService;
-  let staffSessionMock: { signOutManagement: ReturnType<typeof vi.fn> };
   let router: Router;
 
   const sampleReportData: ManagementReportResponse = {
@@ -134,16 +132,11 @@ describe('ReportsPage', () => {
       getReports: vi.fn().mockReturnValue(of(sampleReportData)),
     };
 
-    staffSessionMock = {
-      signOutManagement: vi.fn().mockReturnValue(of(undefined)),
-    };
-
     await TestBed.configureTestingModule({
       imports: [ReportsPage],
       providers: [
         provideRouter([]),
         { provide: ManagementApiService, useValue: managementApiMock },
-        { provide: StaffSessionService, useValue: staffSessionMock },
       ],
     }).compileComponents();
 
@@ -259,11 +252,21 @@ describe('ReportsPage', () => {
     expect(rows[0].textContent).toContain('120');
 
     // Switch to English
-    component.setLanguage('en');
+    languageService.setLanguage('en');
     fixture.detectChanges();
 
     rows = fixture.nativeElement.querySelectorAll('.items-table tbody tr');
     expect(rows[0].textContent).toContain('Charcoal Chicken Shawarma');
+  });
+
+  it('should hide the hourly table through a wrapper, because a table ignores a 1px height', () => {
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('table.sr-only')).toBeNull();
+    const hiddenRows = Array.from(element.querySelectorAll('div.sr-only > table tbody tr'));
+    const hours = hiddenRows.filter((row) => /^\d+:00$/.test(row.children[0]?.textContent ?? ''));
+    expect(hours.length).toBe(3);
   });
 
   it('should render operational timing metrics and peak hours', () => {
@@ -318,14 +321,6 @@ describe('ReportsPage', () => {
     managementApiMock.getReports.mockReturnValue(throwError(() => ({ status: 401 })));
 
     component.loadReports();
-    expect(navigateSpy).toHaveBeenCalledWith(['/management/sign-in']);
-  });
-
-  it('should sign out and clear session', () => {
-    const navigateSpy = vi.spyOn(router, 'navigate');
-    component.signOut();
-
-    expect(staffSessionMock.signOutManagement).toHaveBeenCalled();
     expect(navigateSpy).toHaveBeenCalledWith(['/management/sign-in']);
   });
 });

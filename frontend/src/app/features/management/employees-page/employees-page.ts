@@ -2,20 +2,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   inject,
   signal,
   OnInit,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 
 import { EmployeeApiService } from '../employee-api.service';
-import { StaffSessionService } from '../../kitchen/staff-session.service';
 import { LanguageService } from '../../../core/i18n/language.service';
-import { RestaurantProfileService } from '../../../core/restaurant/restaurant-profile.service';
 import { EmployeeManagementDto, EmployeeRole } from '../employee.models';
 import { EmployeeFormDrawer } from '../employee-form-drawer/employee-form-drawer';
 
@@ -24,20 +20,17 @@ type ViewState = 'loading' | 'ready' | 'error';
 @Component({
   selector: 'app-employees-page',
   standalone: true,
-  imports: [CommonModule, RouterModule, EmployeeFormDrawer, FormsModule],
+  imports: [CommonModule, EmployeeFormDrawer, FormsModule],
   templateUrl: './employees-page.html',
   styleUrl: './employees-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmployeesPage implements OnInit {
   private readonly employeeApi = inject(EmployeeApiService);
-  private readonly session = inject(StaffSessionService);
   private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
   readonly language = inject(LanguageService);
 
   readonly copy = this.language.copy;
-  protected readonly profile = inject(RestaurantProfileService);
   readonly state = signal<ViewState>('loading');
   readonly employees = signal<EmployeeManagementDto[]>([]);
 
@@ -133,19 +126,5 @@ export class EmployeesPage implements OnInit {
   onDrawerSaved(): void {
     this.closeDrawer();
     this.loadEmployees();
-  }
-
-  setLanguage(lang: 'ar' | 'en'): void {
-    this.language.setLanguage(lang);
-  }
-
-  signOut(): void {
-    this.session
-      .signOutManagement()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => void this.router.navigate(['/management/sign-in']),
-        error: () => void this.router.navigate(['/management/sign-in']),
-      });
   }
 }

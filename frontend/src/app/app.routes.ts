@@ -159,53 +159,61 @@ export const routes: Routes = [
   },
   {
     path: 'management',
-    canActivate: [managementAuthGuard],
+    // Runs on entry and again on every navigation between the sections below.
+    canActivateChild: [managementAuthGuard],
     loadComponent: () =>
-      import('./features/management/management-hub-page/management-hub-page').then(
-        (m) => m.ManagementHubPage,
+      import('./features/management/management-shell/management-shell').then(
+        (m) => m.ManagementShell,
       ),
-    title: 'Management Hub',
-  },
-  {
-    path: 'management/menu',
-    canActivate: [managementAuthGuard],
-    loadComponent: () =>
-      import('./features/management/management-menu-page/management-menu-page').then(
-        (m) => m.ManagementMenuPage,
-      ),
-    title: 'Manage Menu',
-  },
-  {
-    path: 'management/operations',
-    canActivate: [managementAuthGuard],
-    loadComponent: () =>
-      import('./features/management/operations-command-center-page/operations-command-center-page').then(
-        (m) => m.OperationsCommandCenterPage,
-      ),
-    title: 'Operations Command Center',
-  },
-  {
-    path: 'management/employees',
-    canActivate: [managementAuthGuard],
-    loadComponent: () =>
-      import('./features/management/employees-page/employees-page').then((m) => m.EmployeesPage),
-    title: 'Employees',
-  },
-  {
-    path: 'management/reports',
-    canActivate: [managementAuthGuard],
-    loadComponent: () =>
-      import('./features/management/reports-page/reports-page').then((m) => m.ReportsPage),
-    title: 'Reports & Analytics',
-  },
-  {
-    path: 'management/settings',
-    canActivate: [managementAuthGuard],
-    loadComponent: () =>
-      import('./features/management/restaurant-settings-page/restaurant-settings-page').then(
-        (m) => m.RestaurantSettingsPage,
-      ),
-    title: 'Restaurant Settings',
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./features/management/management-hub-page/management-hub-page').then(
+            (m) => m.ManagementHubPage,
+          ),
+        title: 'Management Hub',
+      },
+      {
+        path: 'operations',
+        loadComponent: () =>
+          import('./features/management/operations-command-center-page/operations-command-center-page').then(
+            (m) => m.OperationsCommandCenterPage,
+          ),
+        title: 'Operations Command Center',
+      },
+      {
+        path: 'menu',
+        loadComponent: () =>
+          import('./features/management/management-menu-page/management-menu-page').then(
+            (m) => m.ManagementMenuPage,
+          ),
+        title: 'Manage Menu',
+      },
+      {
+        path: 'employees',
+        loadComponent: () =>
+          import('./features/management/employees-page/employees-page').then(
+            (m) => m.EmployeesPage,
+          ),
+        title: 'Employees',
+      },
+      {
+        path: 'reports',
+        loadComponent: () =>
+          import('./features/management/reports-page/reports-page').then((m) => m.ReportsPage),
+        title: 'Reports & Analytics',
+      },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./features/management/restaurant-settings-page/restaurant-settings-page').then(
+            (m) => m.RestaurantSettingsPage,
+          ),
+        title: 'Restaurant Settings',
+      },
+    ],
   },
   { path: '**', redirectTo: '' },
 ];

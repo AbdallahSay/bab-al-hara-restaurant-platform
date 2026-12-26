@@ -8,12 +8,10 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 import { formatMoney, localizedText } from '../../../core/i18n/formatters';
 import { LanguageService } from '../../../core/i18n/language.service';
-import { RestaurantProfileService } from '../../../core/restaurant/restaurant-profile.service';
-import { StaffSessionService } from '../../kitchen/staff-session.service';
 import { ManagementApiService } from '../management-api.service';
 import {
   BestSellingItemDto,
@@ -38,7 +36,7 @@ function toLocalDateString(date: Date): string {
 @Component({
   selector: 'app-reports-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './reports-page.html',
   styleUrls: ['./reports-page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,12 +44,10 @@ function toLocalDateString(date: Date): string {
 export class ReportsPage implements OnInit {
   private readonly managementApi = inject(ManagementApiService);
   private readonly languageService = inject(LanguageService);
-  private readonly session = inject(StaffSessionService);
   private readonly router = inject(Router);
 
   readonly language = this.languageService;
   readonly copy = this.languageService.copy;
-  protected readonly profile = inject(RestaurantProfileService);
 
   // Filter state
   readonly activePreset = signal<DatePreset>('today');
@@ -278,16 +274,5 @@ export class ReportsPage implements OnInit {
       return this.copy().reports.timing.notAvailable;
     }
     return `${Math.round(minutes)} ${this.copy().reports.timing.minutesUnit}`;
-  }
-
-  setLanguage(lang: 'ar' | 'en'): void {
-    this.language.setLanguage(lang);
-  }
-
-  signOut(): void {
-    this.session.signOutManagement().subscribe({
-      next: () => void this.router.navigate(['/management/sign-in']),
-      error: () => void this.router.navigate(['/management/sign-in']),
-    });
   }
 }

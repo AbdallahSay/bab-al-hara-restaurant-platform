@@ -1,0 +1,177 @@
+<div class="shell">
+  <button type="button" class="shell__skip" (click)="focusContent()">
+    {{ copy().management.shell.skipToContent }}
+  </button>
+
+  <header class="shell__header">
+    <div class="brand">
+      <span class="brand__mark">
+        @if (logoUrl(); as url) {
+          <img class="brand__logo" [src]="url" alt="" (error)="markLogoBroken()" />
+        } @else {
+          <span aria-hidden="true">{{ profile.brandInitial() }}</span>
+        }
+      </span>
+      <div class="brand__text">
+        <p class="brand__name">{{ profile.name() }}</p>
+        <p class="brand__context">{{ copy().management.title }}</p>
+      </div>
+    </div>
+
+    <nav class="nav" [attr.aria-label]="copy().management.shell.navLabel">
+      <ul class="nav__list">
+        @for (section of sections; track section.key) {
+          <li>
+            <a
+              class="nav__link"
+              [routerLink]="section.path"
+              routerLinkActive="is-current"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="exactPath"
+            >
+              <app-management-icon [name]="section.key" />
+              <span>{{ copy().management.shell[section.key] }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <div class="tools">
+      <a class="tools__item" routerLink="/" target="_blank" rel="noopener">
+        <app-management-icon name="external" />
+        <span>{{ copy().management.shell.customerSite }}</span>
+      </a>
+
+      <div
+        class="tools__languages"
+        role="group"
+        [attr.aria-label]="copy().management.shell.languageLabel"
+      >
+        <button
+          type="button"
+          class="tools__language"
+          lang="ar"
+          [attr.aria-pressed]="language.current() === 'ar'"
+          (click)="setLanguage('ar')"
+        >
+          العربية
+        </button>
+        <button
+          type="button"
+          class="tools__language"
+          lang="en"
+          [attr.aria-pressed]="language.current() === 'en'"
+          (click)="setLanguage('en')"
+        >
+          English
+        </button>
+      </div>
+
+      <button type="button" class="tools__item tools__sign-out" (click)="signOut()">
+        <app-management-icon name="sign-out" />
+        <span>{{ copy().management.signOut }}</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="status" [attr.aria-label]="copy().management.shell.statusLabel">
+    <div class="status__info" role="status">
+      @if (control.status(); as status) {
+        <p
+          class="status__state"
+          [class.status__state--accepting]="status.acceptingOrders"
+          [class.status__state--paused]="!status.acceptingOrders"
+        >
+          <app-management-icon [name]="status.acceptingOrders ? 'accepting' : 'paused'" />
+          <span>{{
+            status.acceptingOrders
+              ? copy().management.shell.accepting
+              : copy().management.shell.paused
+          }}</span>
+        </p>
+        @if (notice(); as result) {
+          <p class="status__notice">
+            {{
+              result === 'conflict'
+                ? copy().management.shell.statusConflict
+                : copy().management.shell.statusUpdateFailed
+            }}
+          </p>
+        }
+      } @else if (control.loadFailed()) {
+        <p class="status__state status__state--unknown">
+          <app-management-icon name="warning" />
+          <span>{{ copy().management.shell.statusLoadFailed }}</span>
+        </p>
+      } @else {
+        <p class="status__state status__state--unknown">
+          <app-management-icon name="clock" />
+          <span>{{ copy().management.shell.statusLoading }}</span>
+        </p>
+      }
+    </div>
+
+    @if (control.status(); as status) {
+      <button
+        type="button"
+        class="shell-button status__action"
+        [class.shell-button--primary]="!status.acceptingOrders"
+        [attr.aria-disabled]="control.updating()"
+        (click)="toggleOrders()"
+      >
+        <app-management-icon
+          [name]="control.updating() ? 'clock' : status.acceptingOrders ? 'pause' : 'resume'"
+        />
+        <span>{{
+          control.updating()
+            ? copy().management.shell.updating
+            : status.acceptingOrders
+              ? copy().management.shell.pauseOrders
+              : copy().management.shell.resumeOrders
+        }}</span>
+      </button>
+    } @else if (control.loadFailed()) {
+      <button type="button" class="shell-button status__retry" (click)="retryStatus()">
+        <app-management-icon name="refresh" />
+        <span>{{ copy().management.errors.retry }}</span>
+      </button>
+    }
+  </section>
+
+  <main #content class="shell__content" tabindex="-1">
+    <router-outlet (activate)="onSectionOpened()" />
+  </main>
+</div>
+
+<dialog
+  #pauseDialog
+  class="pause-dialog"
+  aria-labelledby="pause-dialog-title"
+  aria-describedby="pause-dialog-body"
+>
+  <h2 id="pause-dialog-title" class="pause-dialog__title">
+    {{ copy().management.shell.confirmPauseTitle }}
+  </h2>
+  <p id="pause-dialog-body" class="pause-dialog__body">
+    {{ copy().management.shell.confirmPauseBody }}
+  </p>
+  <div class="pause-dialog__actions">
+    <button
+      type="button"
+      class="shell-button shell-button--primary pause-dialog__confirm"
+      (click)="confirmPause()"
+    >
+      <app-management-icon name="pause" />
+      <span>{{ copy().management.shell.confirmPauseYes }}</span>
+    </button>
+    <button
+      type="button"
+      class="shell-button pause-dialog__cancel"
+      autofocus
+      (click)="closePauseDialog()"
+    >
+      <span>{{ copy().management.shell.confirmPauseNo }}</span>
+    </button>
+  </div>
+</dialog>
