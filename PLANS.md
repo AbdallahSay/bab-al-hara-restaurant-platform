@@ -267,3 +267,65 @@ Delivered:
 - **Cashier receipt**: printable receipt (profile identity, priced items, totals, order code, date/time, receipt footer) from the cashier order details via the browser print pipeline; cashier order items now expose unit price and line total.
 - **Install package**: `infra/compose.yaml` + multi-stage `infra/Dockerfile` (Angular build copied into the API wwwroot, mirroring the MonsterASP workflow), one-off `migrate` and `seed-admin` services, `infra/install.sh` / `infra/install.ps1` one-command installers with generated secrets, extended `.env.example`, and the bilingual `infra/DEPLOY.md`.
 - **Bootstrap & demo**: `--seed-admin` creates roles + the first administrator from `Seed:AdminEmail`/`Seed:AdminPassword` only when no staff user exists (any environment). `--seed-demo` (explicit opt-in) loads a demo restaurant: configured demo identity, 5 categories / 15 items, 3 delivery areas, 5 demo staff accounts, and 7 orders across the lifecycle.
+
+## Management redesign and security hardening — approved order Q01–Q18 (2026-12-26)
+
+Status: IN PROGRESS on `feature/admin-redesign-security`. The owner approved this order; do not reorder, skip, or merge tasks without the owner's decision.
+
+Rules for every task:
+
+- one dedicated agent (Opus, medium effort) with a limited scope, named files, and pass/fail acceptance criteria
+- for fixes, a failing test first
+- evidence recorded: exact passed/failed test counts, real screenshots for UI work (desktop, tablet, mobile; Arabic RTL and English LTR), and a re-run of the original proof for security fixes
+- an independent QA gate, at most three fix rounds, then escalation to the owner
+- code changes are integrated one task at a time; only read-only reviews run in parallel
+- one commit per task, pushed to `feature/admin-redesign-security`; nobody merges into `main` without the owner
+- no change to business logic, prices, or order states; no new features beyond this list; no SaaS, multi-branch, or hard-coded restaurant name; no online payment except the hosted-gateway scope approved in Q18
+
+| Task | Scope | Status |
+| --- | --- | --- |
+| Q01 | One management shell: identity, navigation, restaurant status with pause/resume, language, sign out, customer site link; the six screens move inside it | In progress |
+| Q02 | `SECURITY-ASSESSMENT.md`: framework, threat model, and P0/P1/P2 checklist (runs in parallel with Q01; no assessment or fixes yet) | In progress |
+| Q16a | Pulled forward from Q16 by the owner: library security updates only, right after Q01 and Q02, in its own commit, so backend tests and CI can prove later tasks | Planned next |
+| Q03 | Redesign: sign-in (light instead of dark) and Home | Planned |
+| Q04 | Redesign: Operations | Planned |
+| Q05 | Redesign: Menu | Planned |
+| Q06 | Redesign: Employees | Planned |
+| Q07 | Redesign: Reports | Planned |
+| Q08 | Redesign: Settings | Planned |
+| Q09 | Security headers, `AllowedHosts`, and `ForwardedHeaders` | Planned |
+| Q10 | Menu import limits (request, file, and expanded size) | Planned |
+| Q11 | Mandatory TOTP two-step verification for Admin; staff session 8 hours sliding with a 12-hour absolute cap | Planned |
+| Q12 | Host gate on the server: the customer domain returns 404 for management, kitchen, cashier, and driver routes and APIs; separate staff-only domain; `noindex` | Planned |
+| Q13 | Delivery-area management: endpoint and screen; its navigation entry appears only here | Planned |
+| Q14 | Permission matrix (roles × endpoints × objects, including SignalR) and negative permission tests | Planned |
+| Q15 | Management audit log | Planned |
+| Q16 | Remaining library vulnerability work, secrets, and demo accounts | Planned |
+| Q18 | Payment and price integrity (details below) | Planned |
+| Q17 | Documented release: full test results, screenshots, and deployment checklist with later live verification | Planned |
+
+Notes and assumptions:
+
+- The owner fixed Q01, Q02, and Q09–Q17 by name and placed the screen redesigns between them. The split of the seven screens over Q03–Q08 is an assumption.
+- "Delivery areas" must not appear in the management navigation in any form before Q13.
+- Security work (Q09 onward) starts only after Q01 is finished and reported.
+- The owner placed Q18 after Q14 and before Q17. It runs after Q15 and Q16 because refunds need the Admin TOTP from Q11 and the audit log from Q15.
+
+### Q18 — Payment and price integrity
+
+Dedicated security and access agent (Opus, medium effort). Failing tests first.
+
+1. **The server is the only price source.** The order API accepts only item identifiers, quantities, and option identifiers. Unit prices, discounts, delivery fees, taxes, and the total are calculated on the server from the database at order time and stored as a snapshot on the order lines. A price or total sent by the client is ignored or rejected. Tests cover negative, zero, and huge quantities, tampered identifiers, stale menu prices, coupon abuse, delivery-fee manipulation, and direct API tampering (changed displayed number, DOM, or payload).
+2. **Hosted gateway checkout only, behind a provider-independent abstraction.**
+   - Card data never touches the server, database, or logs (PCI SAQ A).
+   - The amount and currency come from the server-calculated order total, and the payment intent is bound to the order number.
+   - Webhook signature/HMAC is verified, with replay protection and idempotency keys.
+   - Payment state changes are verified with the gateway from the server; the browser return URL is never trusted.
+   - Refund and cancellation are Admin only, with TOTP and an audit record.
+   - A reconciliation report is provided. Cash payment stays as it is.
+3. **Evidence.** Exact counts for the tampering test suite, forged and replayed webhook tests, an amount-mismatch test (paying less than the total never marks the order as paid), and a duplicate-webhook test.
+
+Limits and open points:
+
+- The provider, merchant account, keys, and any cost are the owner's or client's decision. No credentials are invented and no cost is accepted.
+- The product has no coupons, discounts, or item options today, and the configured tax and service percentages are display-only. Q18 tests that such fields cannot influence a total; it does not add those features or change how totals are calculated without a separate owner decision.
