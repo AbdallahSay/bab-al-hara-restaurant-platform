@@ -99,8 +99,8 @@ public sealed class DevelopmentDataSeeder(
         new(
             SeedIds.MixedGrillId,
             SeedIds.GrillsCategoryId,
-            "مشكل مشاوي باب الحارة",
-            "Bab Al Hara mixed grill",
+            "مشكل مشاوي",
+            "Mixed grill",
             "كفتة وكباب وشيش طاووق مع خضار مشوية.",
             "Kofta, kebab, and shish tawook with grilled vegetables.",
             295m,

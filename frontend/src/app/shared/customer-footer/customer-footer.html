@@ -2,10 +2,14 @@
   <div class="customer-footer__content">
     <div class="customer-footer__col customer-footer__brand">
       <a class="brand" routerLink="/" [attr.aria-label]="copy().brand.homeLabel">
-        <span class="brand__mark" aria-hidden="true">ب</span>
+        @if (profile.logoUrl(); as logoUrl) {
+          <img class="brand__logo" [src]="logoUrl" alt="" aria-hidden="true" />
+        } @else {
+          <span class="brand__mark" aria-hidden="true">{{ profile.brandInitial() }}</span>
+        }
         <span class="brand__text">
-          <strong>{{ copy().brand.name }}</strong>
-          <small>{{ copy().brand.tagline }}</small>
+          <strong>{{ profile.name() }}</strong>
+          <small>{{ profile.tagline() }}</small>
         </span>
       </a>
       <p class="brand-desc">{{ copy().footer.description }}</p>
@@ -37,7 +41,7 @@
 
     <div class="customer-footer__col">
       <h3 class="col-title">{{ copy().footer.workingHoursTitle }}</h3>
-      <p class="info-text">{{ copy().footer.workingHoursValue }}</p>
+      <p class="info-text">{{ profile.workingHours() || copy().footer.workingHoursValue }}</p>
       <h3 class="col-title mt-4">{{ copy().footer.branchesTitle }}</h3>
       <p class="info-text">{{ copy().footer.branchesValue }}</p>
     </div>
@@ -45,7 +49,7 @@
     <div class="customer-footer__col">
       <h3 class="col-title">{{ copy().footer.contactTitle }}</h3>
       <p class="contact-line">
-        <span class="info-text">{{ copy().contact.phoneValue }}</span>
+        <span class="info-text">{{ profile.phone() || copy().contact.phoneValue }}</span>
       </p>
       <div class="footer-actions">
         <a class="button button--outline" routerLink="/contact">
@@ -56,6 +60,6 @@
   </div>
 
   <div class="customer-footer__bottom">
-    <p>{{ copy().footer.copyright }}</p>
+    <p>{{ copy().footer.copyright }}{{ profile.name() }}</p>
   </div>
 </footer>

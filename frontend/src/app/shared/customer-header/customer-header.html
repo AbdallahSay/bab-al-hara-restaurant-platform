@@ -19,10 +19,14 @@
         [attr.aria-label]="copy().brand.homeLabel"
         (click)="closeMobileMenu()"
       >
-        <span class="brand__mark" aria-hidden="true">ب</span>
+        @if (profile.logoUrl(); as logoUrl) {
+          <img class="brand__logo" [src]="logoUrl" alt="" aria-hidden="true" />
+        } @else {
+          <span class="brand__mark" aria-hidden="true">{{ profile.brandInitial() }}</span>
+        }
         <span class="brand__text">
-          <strong>{{ copy().brand.name }}</strong>
-          <small>{{ copy().brand.tagline }}</small>
+          <strong>{{ profile.name() }}</strong>
+          <small>{{ profile.tagline() }}</small>
         </span>
       </a>
 

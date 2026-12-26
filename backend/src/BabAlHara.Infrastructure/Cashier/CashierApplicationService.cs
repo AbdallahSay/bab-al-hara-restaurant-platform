@@ -40,7 +40,7 @@ public sealed class CashierApplicationService(
             o.DriverName,
             o.DriverAssignedAtUtc,
             o.RowVersion,
-            o.Items.Select(i => new CashierOrderItemDto(i.ProductNameAr, i.ProductNameEn, i.Quantity)).ToList()
+            o.Items.Select(i => new CashierOrderItemDto(i.ProductNameAr, i.ProductNameEn, i.Quantity, i.UnitPrice, i.LineTotal)).ToList()
         )).ToList();
     }
 
@@ -114,7 +114,7 @@ public sealed class CashierApplicationService(
             order.DriverName,
             order.DriverAssignedAtUtc,
             order.RowVersion,
-            order.Items.Select(i => new CashierOrderItemDto(i.ProductNameAr, i.ProductNameEn, i.Quantity)).ToList());
+            order.Items.Select(i => new CashierOrderItemDto(i.ProductNameAr, i.ProductNameEn, i.Quantity, i.UnitPrice, i.LineTotal)).ToList());
 
         await notifier.NotifyAsync(dto, cancellationToken);
 

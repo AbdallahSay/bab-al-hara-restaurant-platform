@@ -11,8 +11,12 @@
     <section class="about-story-section">
       <div class="story-content">
         <h2 class="section-title">{{ copy().about.storyTitle }}</h2>
-        <p class="story-text">{{ copy().about.storyParagraph1 }}</p>
-        <p class="story-text">{{ copy().about.storyParagraph2 }}</p>
+        @if (profile.about(); as aboutText) {
+          <p class="story-text">{{ aboutText }}</p>
+        } @else {
+          <p class="story-text">{{ copy().about.storyParagraph1 }}</p>
+          <p class="story-text">{{ copy().about.storyParagraph2 }}</p>
+        }
       </div>
       <div class="story-media">
         <img

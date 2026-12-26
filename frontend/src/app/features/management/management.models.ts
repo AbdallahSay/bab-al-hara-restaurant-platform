@@ -14,6 +14,62 @@ export interface UpdateRestaurantControlRequest {
   readonly rowVersion?: string | null;
 }
 
+export interface RestaurantProfileDto {
+  readonly nameAr: string;
+  readonly nameEn: string;
+  readonly taglineAr: string | null;
+  readonly taglineEn: string | null;
+  readonly logoUrl: string | null;
+  readonly primaryColor: string;
+  readonly phone: string | null;
+  readonly whatsApp: string | null;
+  readonly addressAr: string | null;
+  readonly addressEn: string | null;
+  readonly workingHoursAr: string | null;
+  readonly workingHoursEn: string | null;
+  readonly aboutAr: string | null;
+  readonly aboutEn: string | null;
+  readonly receiptFooterAr: string | null;
+  readonly receiptFooterEn: string | null;
+  readonly taxPercent: number;
+  readonly serviceChargePercent: number;
+  readonly updatedAtUtc: string;
+  readonly updatedByStaffDisplayName: string | null;
+  readonly rowVersion: string;
+}
+
+export interface UpdateRestaurantProfileRequest {
+  readonly nameAr: string;
+  readonly nameEn: string;
+  readonly taglineAr: string | null;
+  readonly taglineEn: string | null;
+  readonly primaryColor: string;
+  readonly phone: string | null;
+  readonly whatsApp: string | null;
+  readonly addressAr: string | null;
+  readonly addressEn: string | null;
+  readonly workingHoursAr: string | null;
+  readonly workingHoursEn: string | null;
+  readonly aboutAr: string | null;
+  readonly aboutEn: string | null;
+  readonly receiptFooterAr: string | null;
+  readonly receiptFooterEn: string | null;
+  readonly taxPercent: number;
+  readonly serviceChargePercent: number;
+  readonly rowVersion?: string | null;
+}
+
+export interface MenuImportRowErrorDto {
+  readonly rowNumber: number;
+  readonly message: string;
+}
+
+export interface MenuImportResultDto {
+  readonly categoriesCreated: number;
+  readonly itemsImported: number;
+  readonly errors: readonly MenuImportRowErrorDto[];
+}
+
 export interface CategoryManagementDto {
   readonly id: string;
   readonly nameAr: string;
@@ -196,24 +252,28 @@ export interface FulfillmentBreakdownDto {
 
 export interface BestSellingItemDto {
   readonly rank: number;
-  readonly itemId: string;
-  readonly itemNameAr: string;
-  readonly itemNameEn: string;
+  readonly menuItemId: string;
+  readonly nameAr: string;
+  readonly nameEn: string;
   readonly quantitySold: number;
-  readonly totalRevenue: number;
+  readonly revenueContribution: number;
 }
 
 export interface OperationalTimingDto {
-  readonly averagePreparationMinutes: number | null;
-  readonly averageDeliveryMinutes: number | null;
-  readonly averageTotalFulfillmentMinutes: number | null;
+  readonly averagePrepTimeMinutes: number | null;
+  readonly averageDeliveryTransitTimeMinutes: number | null;
+  readonly averageTotalFulfillmentTimeMinutes: number | null;
+  readonly hasSufficientData: boolean;
 }
 
 export interface HourlyDistributionDto {
   readonly hour: number;
-  readonly hourLabel: string;
+  readonly count: number;
+}
+
+export interface StatusBreakdownItemDto {
+  readonly status: string;
   readonly orderCount: number;
-  readonly revenue: number;
 }
 
 export interface ManagementReportResponse {
@@ -224,6 +284,8 @@ export interface ManagementReportResponse {
   readonly summary: ReportSummaryDto;
   readonly dailyTrends: readonly DailySalesTrendDto[];
   readonly fulfillmentBreakdown: FulfillmentBreakdownDto;
+  readonly statusBreakdown: readonly StatusBreakdownItemDto[];
+  readonly cashRevenue: number;
   readonly bestSellingItems: readonly BestSellingItemDto[];
   readonly operationalTiming: OperationalTimingDto;
   readonly hourlyDistribution: readonly HourlyDistributionDto[];

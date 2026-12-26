@@ -378,22 +378,25 @@ describe('ManagementApiService', () => {
           percentageOfTotal: 40,
         },
       },
+      statusBreakdown: [{ status: 'Delivered', orderCount: 45 }],
+      cashRevenue: 15400,
       bestSellingItems: [
         {
           rank: 1,
-          itemId: 'item-1',
-          itemNameAr: 'شاورما',
-          itemNameEn: 'Shawarma',
+          menuItemId: 'item-1',
+          nameAr: 'شاورما',
+          nameEn: 'Shawarma',
           quantitySold: 40,
-          totalRevenue: 4000,
+          revenueContribution: 4000,
         },
       ],
       operationalTiming: {
-        averagePreparationMinutes: 15,
-        averageDeliveryMinutes: 25,
-        averageTotalFulfillmentMinutes: 40,
+        averagePrepTimeMinutes: 15,
+        averageDeliveryTransitTimeMinutes: 25,
+        averageTotalFulfillmentTimeMinutes: 40,
+        hasSufficientData: true,
       },
-      hourlyDistribution: [{ hour: 14, hourLabel: '2:00 PM', orderCount: 12, revenue: 4200 }],
+      hourlyDistribution: [{ hour: 14, count: 12 }],
     };
 
     service.getReports({ from: '2026-08-01', to: '2026-08-20' }).subscribe((res) => {

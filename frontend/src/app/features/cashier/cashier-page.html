@@ -471,6 +471,14 @@
                       >
                     </div>
                   </div>
+
+                  <button
+                    type="button"
+                    class="button button--secondary receipt-print-btn"
+                    (click)="printReceipt(order)"
+                  >
+                    🖨 {{ copy().cashier.receipt.printButton }}
+                  </button>
                 </div>
               }
 
@@ -662,3 +670,7 @@
     </main>
   </div>
 </div>
+
+@if (receiptOrder(); as receipt) {
+  <app-order-receipt [order]="receipt" (closed)="receiptOrder.set(null)" />
+}

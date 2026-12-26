@@ -19,7 +19,7 @@
                 <a [href]="'tel:' + phone" dir="ltr">{{ phone }}</a>
               </p>
             } @else {
-              <p>{{ copy().contact.phoneValue }}</p>
+              <p>{{ displayPhone() }}</p>
             }
           </div>
         </div>
@@ -31,11 +31,11 @@
             @if (whatsappDigits(); as wa) {
               <p>
                 <a [href]="'https://wa.me/' + wa" target="_blank" rel="noopener" dir="ltr">{{
-                  copy().contact.whatsappValue
+                  displayWhatsApp()
                 }}</a>
               </p>
             } @else {
-              <p>{{ copy().contact.whatsappValue }}</p>
+              <p>{{ displayWhatsApp() }}</p>
             }
           </div>
         </div>
@@ -44,7 +44,7 @@
           <div class="info-icon" aria-hidden="true">📍</div>
           <div class="info-text">
             <h3>{{ copy().contact.addressTitle }}</h3>
-            <p>{{ copy().contact.addressValue }}</p>
+            <p>{{ displayAddress() }}</p>
           </div>
         </div>
 
@@ -52,7 +52,7 @@
           <div class="info-icon" aria-hidden="true">⏰</div>
           <div class="info-text">
             <h3>{{ copy().contact.hoursTitle }}</h3>
-            <p>{{ copy().contact.hoursValue }}</p>
+            <p>{{ displayHours() }}</p>
           </div>
         </div>
       </aside>

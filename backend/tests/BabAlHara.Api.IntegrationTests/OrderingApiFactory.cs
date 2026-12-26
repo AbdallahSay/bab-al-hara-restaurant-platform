@@ -72,6 +72,30 @@ public sealed class OrderingApiFactory : WebApplicationFactory<Program>, IAsyncL
         await dbContext.Categories.ExecuteDeleteAsync();
         await dbContext.DeliveryAreas.ExecuteDeleteAsync();
         await dbContext.RestaurantControls.ExecuteDeleteAsync();
+        await dbContext.RestaurantProfiles.ExecuteDeleteAsync();
+
+        dbContext.RestaurantProfiles.Add(new BabAlHara.Domain.Restaurant.RestaurantProfile(
+            BabAlHara.Domain.Restaurant.RestaurantProfile.SingletonId,
+            BabAlHara.Domain.Restaurant.RestaurantProfile.DefaultNameAr,
+            BabAlHara.Domain.Restaurant.RestaurantProfile.DefaultNameEn,
+            taglineAr: null,
+            taglineEn: null,
+            logoImageAssetId: null,
+            BabAlHara.Domain.Restaurant.RestaurantProfile.DefaultPrimaryColor,
+            phone: null,
+            whatsApp: null,
+            addressAr: null,
+            addressEn: null,
+            workingHoursAr: null,
+            workingHoursEn: null,
+            aboutAr: null,
+            aboutEn: null,
+            receiptFooterAr: null,
+            receiptFooterEn: null,
+            taxPercent: 0m,
+            serviceChargePercent: 0m,
+            updatedAtUtc: DateTimeOffset.UtcNow,
+            updatedByStaffDisplayName: "System"));
 
         dbContext.RestaurantControls.Add(new BabAlHara.Domain.Ordering.RestaurantControl(
             BabAlHara.Domain.Ordering.RestaurantControl.SingletonId,

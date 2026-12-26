@@ -31,13 +31,11 @@ export class ProfilePage {
     if (this.authService.isAuthenticated()) {
       return (
         this.authService.currentUser()?.fullName ||
-        (this.language.current() === 'ar' ? 'عميل باب الحارة' : 'Bab Al Hara Customer')
+        (this.language.current() === 'ar' ? 'عميل المطعم' : 'Restaurant Customer')
       );
     }
     const contact = this.contactService.profile();
-    return (
-      contact?.name || (this.language.current() === 'ar' ? 'ضيف باب الحارة' : 'Bab Al Hara Guest')
-    );
+    return contact?.name || (this.language.current() === 'ar' ? 'ضيف المطعم' : 'Restaurant Guest');
   });
 
   protected readonly displayPhone = computed(() => {

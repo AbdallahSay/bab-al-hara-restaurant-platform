@@ -182,6 +182,18 @@ public sealed class ManagementReportsApiTests(OrderingApiFactory factory) : ICla
         Assert.Equal(0m, report.FulfillmentBreakdown.Takeaway.DeliveryFees);
         Assert.Equal(50, report.FulfillmentBreakdown.Takeaway.PercentageOfTotal);
 
+        // Status breakdown assertions: every lifecycle status is listed.
+        Assert.Equal(6, report.StatusBreakdown.Count);
+        Assert.Equal(2, report.StatusBreakdown.Single(s => s.Status == "Delivered").OrderCount);
+        Assert.Equal(1, report.StatusBreakdown.Single(s => s.Status == "Preparing").OrderCount);
+        Assert.Equal(0, report.StatusBreakdown.Single(s => s.Status == "Pending").OrderCount);
+        Assert.Equal(0, report.StatusBreakdown.Single(s => s.Status == "OnTheWay").OrderCount);
+        Assert.Equal(report.Summary.TotalOrdersPlaced, report.StatusBreakdown.Sum(s => s.OrderCount));
+
+        // Cash revenue assertions: both delivered orders are cash, so the cash
+        // total equals completed sales revenue; the active order is excluded.
+        Assert.Equal(385.00m, report.CashRevenue);
+
         // Best Sellers assertions (only delivered orders items included)
         Assert.Equal(2, report.BestSellingItems.Count);
         var topItem = report.BestSellingItems[0];

@@ -12,6 +12,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { formatMoney, localizedText } from '../../../core/i18n/formatters';
 import { LanguageService } from '../../../core/i18n/language.service';
+import { RestaurantProfileService } from '../../../core/restaurant/restaurant-profile.service';
 import { StaffSessionService } from '../../kitchen/staff-session.service';
 import { ManagementApiService } from '../management-api.service';
 import {
@@ -24,6 +25,7 @@ import {
   ManagementReportResponse,
   OperationalTimingDto,
   ReportSummaryDto,
+  StatusBreakdownItemDto,
 } from '../management.models';
 
 function toLocalDateString(date: Date): string {
@@ -49,6 +51,7 @@ export class ReportsPage implements OnInit {
 
   readonly language = this.languageService;
   readonly copy = this.languageService.copy;
+  protected readonly profile = inject(RestaurantProfileService);
 
   // Filter state
   readonly activePreset = signal<DatePreset>('today');
@@ -110,6 +113,14 @@ export class ReportsPage implements OnInit {
     return this.reportData()?.hourlyDistribution ?? [];
   });
 
+  readonly statusBreakdown = computed<readonly StatusBreakdownItemDto[]>(() => {
+    return this.reportData()?.statusBreakdown ?? [];
+  });
+
+  readonly cashRevenue = computed<number>(() => {
+    return this.reportData()?.cashRevenue ?? 0;
+  });
+
   readonly hasData = computed<boolean>(() => {
     const data = this.reportData();
     if (!data) return false;
@@ -140,7 +151,7 @@ export class ReportsPage implements OnInit {
   readonly maxHourlyOrders = computed<number>(() => {
     const distribution = this.hourlyDistribution();
     if (distribution.length === 0) return 1;
-    const max = Math.max(...distribution.map((h) => h.orderCount));
+    const max = Math.max(...distribution.map((h) => h.count));
     return max > 0 ? max : 1;
   });
 
@@ -250,7 +261,16 @@ export class ReportsPage implements OnInit {
   }
 
   localizedItemName(item: BestSellingItemDto): string {
-    return localizedText(this.language.current(), item.itemNameAr, item.itemNameEn);
+    return localizedText(this.language.current(), item.nameAr, item.nameEn);
+  }
+
+  statusLabel(status: string): string {
+    const labels = this.copy().reports.statuses as Record<string, string>;
+    return labels[status] ?? status;
+  }
+
+  printReport(): void {
+    globalThis.print();
   }
 
   formatMinutes(minutes: number | null): string {

@@ -257,6 +257,35 @@ public static class ManagementCatalogEndpoints
             .Produces(StatusCodes.Status401Unauthorized)
             .Produces(StatusCodes.Status403Forbidden);
 
+        management
+            .MapPost(
+                "/menu-items/import",
+                async (IFormFile file, IMenuImportService service, CancellationToken cancellationToken) =>
+                {
+                    if (file is null || file.Length == 0)
+                    {
+                        return Results.Problem(
+                            title: "Validation Error",
+                            detail: "No menu file was provided.",
+                            statusCode: StatusCodes.Status400BadRequest,
+                            extensions: new Dictionary<string, object?> { ["code"] = "missing_file" });
+                    }
+
+                    await using var stream = file.OpenReadStream();
+                    var result = await service.ImportAsync(stream, file.FileName, cancellationToken);
+
+                    return result.Errors.Count > 0
+                        ? Results.BadRequest(result)
+                        : Results.Ok(result);
+                })
+            .WithMetadata(new RequireAntiforgeryTokenAttribute(true))
+            .DisableAntiforgery() // Antiforgery validated via header token attribute
+            .WithName("ImportMenuItems")
+            .Produces<MenuImportResultDto>()
+            .Produces<MenuImportResultDto>(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden);
+
         return endpoints;
     }
 

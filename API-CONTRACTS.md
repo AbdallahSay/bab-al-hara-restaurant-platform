@@ -105,3 +105,13 @@ The events fire after database transaction commits. Initial load and reconnect u
 - receive Paymob webhook
 - query payment status for UI
 - authorized refund operation
+
+## Implemented additions (2026-12-05) — actual routes
+
+- `GET /api/restaurant/profile` (anonymous) -> public white-label profile: names, taglines, logo URL, primary color, phone/WhatsApp, addresses, working hours, about texts, receipt footers, tax/service percents.
+- `GET /api/management/restaurant/profile` (Management policy) -> same fields plus `logoImageAssetId`, `updatedAtUtc`, `updatedByStaffDisplayName`, `rowVersion`.
+- `PUT /api/management/restaurant/profile` (Management policy, antiforgery, RowVersion concurrency -> 409 on stale) -> updated management profile.
+- `POST /api/management/restaurant/profile/logo` (multipart image, 5 MB, JPEG/PNG/WEBP signature-checked) and `DELETE /api/management/restaurant/profile/logo` -> updated management profile. Logo bytes are stored as a menu image asset and served from `GET /api/menu-images/{id}`.
+- `POST /api/management/menu-items/import` (Management policy, multipart `.csv`/`.xlsx`, max 2000 data rows) -> `200 { categoriesCreated, itemsImported, errors: [] }` on success; `400` with the same shape and Arabic per-row errors when nothing was imported (all-or-nothing).
+- `GET /api/management/reports` additions: `metrics.cashRevenue` (sum of totals of delivered Cash orders in range) and `statusBreakdown` (order counts for every lifecycle status, zero counts included), honouring the existing `fulfillment` filter.
+- Cashier order items (`GET /api/cashier/orders`, order details) now include `unitPrice` and `lineTotal` per item for receipt printing.

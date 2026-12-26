@@ -15,8 +15,10 @@ import { forkJoin } from 'rxjs';
 
 import { formatMoney, localizedText } from '../../../core/i18n/formatters';
 import { LanguageService } from '../../../core/i18n/language.service';
+import { RestaurantProfileService } from '../../../core/restaurant/restaurant-profile.service';
 import { StaffSessionService } from '../../kitchen/staff-session.service';
 import { ManagementApiService } from '../management-api.service';
+import { MenuImportPanelComponent } from './menu-import-panel.component';
 import {
   CategoryManagementDto,
   CreateCategoryRequest,
@@ -33,7 +35,7 @@ type TabType = 'menuItems' | 'categories';
 @Component({
   selector: 'app-management-menu-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, MenuImportPanelComponent],
   templateUrl: './management-menu-page.html',
   styleUrl: './management-menu-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,6 +48,7 @@ export class ManagementMenuPage implements OnInit {
 
   protected readonly language = inject(LanguageService);
   protected readonly copy = this.language.copy;
+  protected readonly profile = inject(RestaurantProfileService);
 
   protected readonly activeTab = signal<TabType>('menuItems');
   protected readonly loading = signal(true);

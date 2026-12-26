@@ -23,6 +23,10 @@ public sealed record FulfillmentBreakdownDto(
     FulfillmentChannelMetricsDto Delivery,
     FulfillmentChannelMetricsDto Takeaway);
 
+public sealed record StatusBreakdownItemDto(
+    string Status,
+    int OrderCount);
+
 public sealed record BestSellingItemDto(
     int Rank,
     Guid MenuItemId,
@@ -49,6 +53,8 @@ public sealed record ManagementReportResponse(
     ReportSummaryDto Summary,
     IReadOnlyList<DailySalesTrendDto> DailyTrends,
     FulfillmentBreakdownDto FulfillmentBreakdown,
+    IReadOnlyList<StatusBreakdownItemDto> StatusBreakdown,
+    decimal CashRevenue,
     IReadOnlyList<BestSellingItemDto> BestSellingItems,
     OperationalTimingDto OperationalTiming,
     IReadOnlyList<HourlyDistributionDto> HourlyDistribution);

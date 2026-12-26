@@ -12,6 +12,7 @@ import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
 import { LanguageService } from '../../../core/i18n/language.service';
+import { RestaurantProfileService } from '../../../core/restaurant/restaurant-profile.service';
 import { StaffSessionService } from '../../kitchen/staff-session.service';
 import { ManagementApiService } from '../management-api.service';
 import { CategoryManagementDto, MenuItemManagementDto } from '../management.models';
@@ -33,11 +34,13 @@ export class ManagementHubPage implements OnInit {
 
   protected readonly language = inject(LanguageService);
   protected readonly copy = this.language.copy;
+  protected readonly profile = inject(RestaurantProfileService);
 
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly categories = signal<readonly CategoryManagementDto[]>([]);
   protected readonly menuItems = signal<readonly MenuItemManagementDto[]>([]);
+  protected readonly setupIncomplete = signal(false);
 
   protected readonly activeCategoriesCount = computed(
     () => this.categories().filter((c) => c.isActive).length,
@@ -74,6 +77,20 @@ export class ManagementHubPage implements OnInit {
         error: () => {
           this.error.set(this.copy().management.errors.loadFailed);
           this.loading.set(false);
+        },
+      });
+
+    // The setup prompt is best-effort: it appears only while the restaurant
+    // profile still carries its untouched system defaults.
+    this.api
+      .getRestaurantProfile()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (profile) => {
+          this.setupIncomplete.set(profile.updatedByStaffDisplayName === 'System');
+        },
+        error: () => {
+          this.setupIncomplete.set(false);
         },
       });
   }

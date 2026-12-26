@@ -10,8 +10,8 @@ import { SearchPage } from './search-page';
 const dummyItems: MenuItem[] = [
   {
     id: 'item-1',
-    nameAr: 'مشكل مشاوي باب الحارة',
-    nameEn: 'Bab Al Hara Mixed Grill',
+    nameAr: 'مشكل مشاوي',
+    nameEn: 'Mixed Grill',
     descriptionAr: 'كباب وشيش وكفتة',
     descriptionEn: 'Kebab, shish and kofta',
     price: 295,

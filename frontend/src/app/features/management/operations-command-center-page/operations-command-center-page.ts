@@ -15,6 +15,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 
 import { LanguageService } from '../../../core/i18n/language.service';
+import { RestaurantProfileService } from '../../../core/restaurant/restaurant-profile.service';
 import { StaffSessionService } from '../../kitchen/staff-session.service';
 import { ManagementApiService } from '../management-api.service';
 import {
@@ -47,6 +48,7 @@ export class OperationsCommandCenterPage implements OnInit {
 
   readonly language = this.languageService;
   readonly copy = this.languageService.copy;
+  protected readonly profile = inject(RestaurantProfileService);
   readonly realtimeStatus = this.realtime.status;
 
   // Data state

@@ -279,6 +279,19 @@ export interface UiCopy {
     readonly deliveryFee: string;
     readonly completing: string;
     readonly deliveryWaitingNotice: string;
+    readonly receipt: {
+      readonly printButton: string;
+      readonly title: string;
+      readonly orderNumber: string;
+      readonly dateTime: string;
+      readonly item: string;
+      readonly quantity: string;
+      readonly unitPrice: string;
+      readonly lineTotal: string;
+      readonly taxLabel: string;
+      readonly serviceLabel: string;
+      readonly includedInTotalNote: string;
+    };
   };
   readonly driver: {
     readonly title: string;
@@ -466,6 +479,7 @@ export interface UiCopy {
     readonly navOperations: string;
     readonly navEmployees: string;
     readonly navReports: string;
+    readonly navSettings: string;
     readonly viewCustomerMenu: string;
     readonly operations: {
       readonly title: string;
@@ -576,6 +590,51 @@ export interface UiCopy {
       readonly staleError: string;
       readonly refreshPrompt: string;
     };
+    readonly setupPrompt: {
+      readonly title: string;
+      readonly body: string;
+      readonly action: string;
+    };
+    readonly settings: {
+      readonly title: string;
+      readonly subtitle: string;
+      readonly identitySection: string;
+      readonly contactSection: string;
+      readonly receiptSection: string;
+      readonly nameAr: string;
+      readonly nameEn: string;
+      readonly taglineAr: string;
+      readonly taglineEn: string;
+      readonly logo: string;
+      readonly logoHint: string;
+      readonly uploadLogo: string;
+      readonly changeLogo: string;
+      readonly removeLogo: string;
+      readonly primaryColor: string;
+      readonly primaryColorHint: string;
+      readonly phone: string;
+      readonly whatsapp: string;
+      readonly addressAr: string;
+      readonly addressEn: string;
+      readonly workingHoursAr: string;
+      readonly workingHoursEn: string;
+      readonly aboutAr: string;
+      readonly aboutEn: string;
+      readonly receiptFooterAr: string;
+      readonly receiptFooterEn: string;
+      readonly taxPercent: string;
+      readonly serviceChargePercent: string;
+      readonly percentHint: string;
+      readonly saveButton: string;
+      readonly saving: string;
+      readonly savedSuccess: string;
+      readonly saveError: string;
+      readonly staleError: string;
+      readonly logoSavedSuccess: string;
+      readonly logoError: string;
+      readonly lastUpdated: string;
+      readonly updatedBy: string;
+    };
     readonly stats: {
       readonly title: string;
       readonly totalCategories: string;
@@ -684,6 +743,17 @@ export interface UiCopy {
       readonly removeImageConfirmNo: string;
       readonly noImagePlaceholder: string;
       readonly retryUpload: string;
+      readonly importTitle: string;
+      readonly importButton: string;
+      readonly importDescription: string;
+      readonly importChooseFile: string;
+      readonly importTemplateButton: string;
+      readonly importing: string;
+      readonly importSuccess: string;
+      readonly importErrorsTitle: string;
+      readonly importRowLabel: string;
+      readonly importFileRowLabel: string;
+      readonly importFailed: string;
     };
     readonly tabs: {
       readonly categories: string;
@@ -758,6 +828,7 @@ export interface UiCopy {
   readonly reports: {
     readonly title: string;
     readonly subtitle: string;
+    readonly printReport: string;
     readonly datePresetLabel: string;
     readonly presetToday: string;
     readonly presetYesterday: string;
@@ -784,6 +855,8 @@ export interface UiCopy {
       readonly averageOrderValueHint: string;
       readonly totalOrdersPlaced: string;
       readonly totalOrdersPlacedHint: string;
+      readonly cashRevenue: string;
+      readonly cashRevenueHint: string;
     };
     readonly trends: {
       readonly title: string;
@@ -818,6 +891,19 @@ export interface UiCopy {
       readonly quantitySold: string;
       readonly totalRevenue: string;
       readonly emptyNotice: string;
+    };
+    readonly statusBreakdown: {
+      readonly title: string;
+      readonly subtitle: string;
+      readonly ordersLabel: string;
+    };
+    readonly statuses: {
+      readonly Pending: string;
+      readonly Confirmed: string;
+      readonly Preparing: string;
+      readonly Ready: string;
+      readonly OnTheWay: string;
+      readonly Delivered: string;
     };
     readonly timing: {
       readonly title: string;
@@ -1035,8 +1121,8 @@ export interface UiCopy {
 export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
   ar: {
     brand: {
-      name: 'باب الحارة',
-      tagline: 'مشاوي شامية على الفحم',
+      name: 'المطعم',
+      tagline: 'اطلب مباشرة بدون وسيط',
       homeLabel: 'العودة إلى قائمة الطعام',
       languageLabel: 'لغة الواجهة',
       arabic: 'العربية',
@@ -1320,6 +1406,19 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       deliveryFee: 'رسوم التوصيل',
       completing: 'جاري الإنهاء...',
       deliveryWaitingNotice: 'الطلب جاهز بالمطعم بانتظار استلام السائق للتوصيل',
+      receipt: {
+        printButton: 'طباعة الإيصال',
+        title: 'إيصال طلب',
+        orderNumber: 'رقم الطلب',
+        dateTime: 'التاريخ والوقت',
+        item: 'الصنف',
+        quantity: 'الكمية',
+        unitPrice: 'سعر الوحدة',
+        lineTotal: 'الإجمالي',
+        taxLabel: 'ضريبة القيمة المضافة',
+        serviceLabel: 'رسوم الخدمة',
+        includedInTotalNote: 'شاملة في الإجمالي',
+      },
     },
     driver: {
       title: 'توصيل الطلبات',
@@ -1504,7 +1603,7 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       menuTitle: 'إدارة قائمة الطعام والأصناف',
       hubTitle: 'مركز العمليات والإدارة',
       signInTitle: 'تسجيل دخول الإدارة',
-      signInSubtitle: 'لوحة تحكم المشرفين والمديرين لمتابعة وتشغيل باب الحارة',
+      signInSubtitle: 'لوحة تحكم المشرفين والمديرين لمتابعة وتشغيل المطعم',
       signIn: 'تسجيل الدخول',
       signingIn: 'جاري تسجيل الدخول…',
       email: 'البريد الإلكتروني',
@@ -1517,6 +1616,7 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       navOperations: 'مركز العمليات',
       navEmployees: 'إدارة الموظفين',
       navReports: 'التقارير والإحصائيات',
+      navSettings: 'إعدادات المطعم',
       viewCustomerMenu: 'عرض قائمة العملاء',
       operations: {
         title: 'مركز قيادة العمليات',
@@ -1545,7 +1645,7 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
         activeQueue: {
           title: 'تدفق الطلبات النشطة',
           emptyActive: 'لا توجد طلبات نشطة حاليًا',
-          searchPlaceholder: 'بحث برقم الطلب (مثال: BH-)...',
+          searchPlaceholder: 'بحث برقم الطلب أو الاسم أو العنوان…',
           filterAll: 'الكل',
           filterPending: 'بانتظار التأكيد',
           filterPreparing: 'قيد التحضير',
@@ -1626,6 +1726,54 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
         saveError: 'حدث خطأ أثناء حفظ حالة المطعم. يرجى المحاولة مرة أخرى.',
         staleError: 'تم تعديل حالة المطعم بواسطة مدير آخر. تم تحديث البيانات المعروضة.',
         refreshPrompt: 'تحديث البيانات',
+      },
+      setupPrompt: {
+        title: 'أكمل إعداد مطعمك',
+        body: 'لم يتم ضبط هوية المطعم بعد. أضف الاسم والشعار والألوان وبيانات التواصل لتظهر لعملائك بهوية مطعمك.',
+        action: 'فتح إعدادات المطعم',
+      },
+      settings: {
+        title: 'إعدادات المطعم',
+        subtitle:
+          'هوية مطعمك كما تظهر للعملاء: الاسم والشعار والألوان وبيانات التواصل ونص الإيصال. تصلح هذه الصفحة كخطوة إعداد أولى بعد التثبيت.',
+        identitySection: 'الهوية والشعار',
+        contactSection: 'بيانات التواصل والتشغيل',
+        receiptSection: 'الإيصال والضرائب',
+        nameAr: 'اسم المطعم (بالعربية)',
+        nameEn: 'اسم المطعم (بالإنجليزية)',
+        taglineAr: 'الوصف المختصر (بالعربية)',
+        taglineEn: 'الوصف المختصر (بالإنجليزية)',
+        logo: 'شعار المطعم',
+        logoHint:
+          'صورة PNG أو JPG أو WEBP بحد أقصى ٥ ميجابايت. عند عدم رفع شعار يظهر أول حرف من اسم المطعم.',
+        uploadLogo: 'رفع الشعار',
+        changeLogo: 'تغيير الشعار',
+        removeLogo: 'حذف الشعار',
+        primaryColor: 'اللون الأساسي',
+        primaryColorHint: 'يُستخدم في الأزرار والعناوين في موقع العملاء فور الحفظ.',
+        phone: 'رقم الهاتف',
+        whatsapp: 'رقم واتساب',
+        addressAr: 'العنوان (بالعربية)',
+        addressEn: 'العنوان (بالإنجليزية)',
+        workingHoursAr: 'مواعيد العمل (بالعربية)',
+        workingHoursEn: 'مواعيد العمل (بالإنجليزية)',
+        aboutAr: 'نبذة عن المطعم (بالعربية)',
+        aboutEn: 'نبذة عن المطعم (بالإنجليزية)',
+        receiptFooterAr: 'نص أسفل الإيصال (بالعربية)',
+        receiptFooterEn: 'نص أسفل الإيصال (بالإنجليزية)',
+        taxPercent: 'نسبة ضريبة القيمة المضافة (٪)',
+        serviceChargePercent: 'نسبة رسوم الخدمة (٪)',
+        percentHint:
+          'اترك النسبة صفراً لإخفاء السطر من الإيصال. هذه النسب للعرض على الإيصال فقط ولا تغيّر إجمالي الطلب.',
+        saveButton: 'حفظ الإعدادات',
+        saving: 'جاري الحفظ…',
+        savedSuccess: 'تم حفظ إعدادات المطعم بنجاح.',
+        saveError: 'حدث خطأ أثناء حفظ الإعدادات. يرجى المحاولة مرة أخرى.',
+        staleError: 'تم تعديل الإعدادات بواسطة مدير آخر. تم تحديث البيانات المعروضة.',
+        logoSavedSuccess: 'تم تحديث شعار المطعم بنجاح.',
+        logoError: 'تعذر تحديث الشعار. تأكد من صيغة الصورة وحجمها.',
+        lastUpdated: 'آخر تحديث',
+        updatedBy: 'بواسطة',
       },
       stats: {
         title: 'إحصائيات القائمة',
@@ -1735,6 +1883,18 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
         removeImageConfirmNo: 'إلغاء',
         noImagePlaceholder: 'لا توجد صورة',
         retryUpload: 'إعادة محاولة رفع الصورة',
+        importTitle: 'استيراد القائمة من ملف',
+        importButton: 'استيراد من ملف',
+        importDescription:
+          'ارفع ملف Excel (xlsx) أو CSV لإضافة أقسام وأصناف دفعة واحدة. الأقسام المذكورة تُنشأ تلقائياً إذا لم تكن موجودة، وأي خطأ في الملف يوقف الاستيراد بالكامل دون حفظ أي صنف.',
+        importChooseFile: 'اختر ملف القائمة',
+        importTemplateButton: 'تنزيل نموذج CSV',
+        importing: 'جاري الاستيراد…',
+        importSuccess: 'تم الاستيراد بنجاح.',
+        importErrorsTitle: 'تعذر إكمال الاستيراد — صحح الأخطاء التالية ثم أعد الرفع:',
+        importRowLabel: 'صف',
+        importFileRowLabel: 'الملف',
+        importFailed: 'تعذر استيراد الملف. يرجى المحاولة مرة أخرى.',
       },
       tabs: {
         categories: 'الأقسام',
@@ -1811,6 +1971,7 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
     reports: {
       title: 'تقارير المبيعات والأداء التشغيلي',
       subtitle: 'مؤشرات دقيقة لأداء المبيعات، قنوات التوصيل، وسرعة التنفيذ بالمطعم',
+      printReport: 'طباعة التقرير',
       datePresetLabel: 'الفترة الزمنية',
       presetToday: 'اليوم',
       presetYesterday: 'أمس',
@@ -1837,6 +1998,8 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
         averageOrderValueHint: 'متوسط إيراد كل طلب مكتمل',
         totalOrdersPlaced: 'إجمالي الطلبات المستلمة',
         totalOrdersPlacedHint: 'يشمل جميع الطلبات المنشأة في هذه الفترة',
+        cashRevenue: 'إجمالي الكاش المحصل',
+        cashRevenueHint: 'مبيعات الطلبات المسلمة المدفوعة نقداً',
       },
       trends: {
         title: 'مؤشر المبيعات وحجم الطلبات اليومي',
@@ -1871,6 +2034,19 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
         quantitySold: 'الكمية المباعة',
         totalRevenue: 'إجمالي الإيرادات',
         emptyNotice: 'لا توجد مبيعات أصناف مسجلة في هذا النطاق الزمني',
+      },
+      statusBreakdown: {
+        title: 'الطلبات حسب الحالة',
+        subtitle: 'عدد الطلبات في كل مرحلة من دورة الطلب خلال الفترة المحددة',
+        ordersLabel: 'طلب',
+      },
+      statuses: {
+        Pending: 'قيد الانتظار',
+        Confirmed: 'مؤكد',
+        Preparing: 'قيد التجهيز',
+        Ready: 'جاهز',
+        OnTheWay: 'في الطريق',
+        Delivered: 'تم التسليم',
       },
       timing: {
         title: 'أوقات التشغيل وساعات الذروة',
@@ -1910,7 +2086,7 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       orderNow: 'اطلب طعامك الآن',
       exploreMenu: 'تصفح القائمة الكاملة',
       badgeFresh: 'لحوم طازجة 100% يومياً',
-      highlightsTitle: 'لماذا يختار زبائننا باب الحارة؟',
+      highlightsTitle: 'لماذا يختار زبائننا مطعمنا؟',
       feature1Title: 'لحوم طازجة يومياً',
       feature1Desc: 'نعتمد أجود قطع اللحوم البلدية المذبوحة محلياً يومياً بعناية فائقة.',
       feature2Title: 'شواء على الفحم الطبيعي',
@@ -1922,9 +2098,9 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       specialsTitle: 'أطباقنا المميزة الأكثر طلباً',
       specialsSubtitle:
         'تشكيلة مختارة من أشهى أطباق المشاوي والسندوتشات والمقبلات التي حازت ثقة زبائننا.',
-      aboutStoryTitle: 'قصة باب الحارة',
+      aboutStoryTitle: 'قصتنا',
       aboutStoryBody:
-        'بدأت رحلتنا من حب المطبخ الشامي الغني وتقاليده الأصيلة. في باب الحارة، نحرص على تقديم تجربة طعام استثنائية تجمع بين عبق دمشق القديمة وأعلى معايير الجودة والنظافة والخدمة الراقية.',
+        'نحضر أطباقنا طازجة يومياً بمكونات مختارة بعناية، ونحرص على أعلى معايير الجودة والنظافة وسرعة الخدمة في كل طلب.',
       readMore: 'تعرف أكثر علينا',
       reviewsTitle: 'آراء زبائننا الكرام',
       review1Text:
@@ -1939,14 +2115,13 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
     },
     about: {
       eyebrow: 'تاريخنا ورؤيتنا',
-      title: 'من نحن — مطعم باب الحارة',
-      subtitle:
-        'رحلة شغف في فنون الشواء والضيافة الشامية، تأسست لنقدم لكم المذاق الشامي الأصيل بجودة لا تضاهى.',
-      storyTitle: 'عبق الشام وتراث المشاوي الأصيلة',
+      title: 'من نحن',
+      subtitle: 'تعرف على مطعمنا وقيمنا في الطهي والضيافة وخدمة العملاء.',
+      storyTitle: 'حكاية مطعمنا',
       storyParagraph1:
-        'تأسس مطعم باب الحارة ليجسد روح كرم الضيافة السورية العريقة ونكهات أسواق دمشق التاريخية. انطلقنا برؤية واضحة: إحياء فنون الشواء التقليدي على الحطب والفحم الطبيعي، مستخدمين أفضل المكونات المحلية والبهارات الشامية المستوردة.',
+        'نؤمن أن الوجبة الجيدة تبدأ من مكونات طازجة وتحضير متقن. لذلك نختار مكوناتنا يومياً ونحضر كل طبق عند الطلب ليصلك ساخناً وبنفس الجودة في كل مرة.',
       storyParagraph2:
-        'نحن لا نقدم مجرد وجبات، بل نصنع ذكريات دافئة حول المائدة. طهاتنا من ذوي الخبرة الطويلة يعملون بشغف وإتقان لتقديم الكباب، الشيش طاووق، الريش، وسندوتشات الشاورما المصنوعة من لحوم بلدي طازجة بنسبة 100%.',
+        'فريقنا يعمل بشغف لتقديم تجربة طلب سهلة وسريعة: تصفح القائمة، اطلب في دقائق، وتابع طلبك لحظة بلحظة حتى يصلك.',
       valuesTitle: 'قيمنا ومبادئنا الثابتة',
       value1Title: 'الجودة المطلقة',
       value1Desc: 'لا مساومة على جودة وطزاجة المكونات؛ فحص دقيق واختيار يومي صارم.',
@@ -1960,12 +2135,12 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       statCustomersLabel: 'شواء على الفحم الطبيعي',
       statDishes: 'أصيل',
       statDishesLabel: 'وصفات وتتبيلات شامية',
-      ctaTitle: 'هل أنت جاهز لتجربة طعم الشام الحقيقي؟',
+      ctaTitle: 'هل أنت جاهز لطلب وجبتك؟',
       ctaButton: 'تصفح القائمة واطلب الآن',
     },
     contact: {
       eyebrow: 'يسعدنا تواصلكم',
-      title: 'اتصل بنا — باب الحارة',
+      title: 'اتصل بنا',
       subtitle: 'نحن هنا للإجابة على استفساراتكم وتلقي مقترحاتكم وطلباتكم الخاصة على مدار الساعة.',
       phoneTitle: 'الهاتف المباشر',
       phoneValue: 'التواصل متاح عبر نموذج الرسائل أدناه',
@@ -2015,7 +2190,7 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
     },
     profile: {
       title: 'حسابي وبياناتي',
-      greeting: 'أهلاً بك في باب الحارة',
+      greeting: 'أهلاً بك في مطعمنا',
       guestBadge: 'حساب محلي آمن',
       memberBadge: 'حساب عميل موثق',
       signOut: 'تسجيل الخروج',
@@ -2064,7 +2239,7 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       signUpSubmit: 'إنشاء الحساب ومتابعة الطلب',
       continueAsGuest: 'المتابعة كضيف (بدون تسجيل)',
       guestNotice: 'يمكنك إتمام أي طلب مباشرة كضيف دون الحاجة لإنشاء حساب.',
-      successNotice: 'تم تسجيل الدخول بنجاح! مرحباً بك في باب الحارة.',
+      successNotice: 'تم تسجيل الدخول بنجاح! مرحباً بك.',
       validationError: 'يرجى التأكد من ملء كافة البيانات المطلوبة بشكل صحيح.',
     },
     orderDetails: {
@@ -2085,21 +2260,20 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       backToOrders: 'العودة لقائمة طلباتي',
     },
     footer: {
-      description:
-        'مطعم باب الحارة — عنوان الأصالة والجودة العالية في المشاوي والمأكولات الشامية على الفحم.',
+      description: 'اطلب مباشرة من مطعمنا بدون وسطاء — أطباق طازجة محضرة عند الطلب وتوصيل سريع.',
       quickLinksTitle: 'روابط هامة',
       workingHoursTitle: 'ساعات العمل',
       workingHoursValue: 'متاح للطلب المباشر يومياً',
       contactTitle: 'تواصل معنا',
       branchesTitle: 'فروعنا وتوصيلنا',
       branchesValue: 'خدمة التوصيل والاستلام متوفرة',
-      copyright: 'جميع الحقوق محفوظة © مطعم باب الحارة. الطعم الشامي الأصيل.',
+      copyright: 'جميع الحقوق محفوظة © ',
     },
   },
   en: {
     brand: {
-      name: 'Bab Al Hara',
-      tagline: 'Levantine charcoal grill',
+      name: 'Restaurant',
+      tagline: 'Order direct, no middleman',
       homeLabel: 'Return to the menu',
       languageLabel: 'Interface language',
       arabic: 'العربية',
@@ -2387,6 +2561,19 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       completing: 'Completing...',
       deliveryWaitingNotice:
         'Order is ready at the restaurant, awaiting driver pickup for delivery',
+      receipt: {
+        printButton: 'Print receipt',
+        title: 'Order Receipt',
+        orderNumber: 'Order number',
+        dateTime: 'Date & time',
+        item: 'Item',
+        quantity: 'Qty',
+        unitPrice: 'Unit price',
+        lineTotal: 'Total',
+        taxLabel: 'VAT',
+        serviceLabel: 'Service charge',
+        includedInTotalNote: 'Included in the total',
+      },
     },
 
     driver: {
@@ -2577,7 +2764,7 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       menuTitle: 'Menu & Catalog Management',
       hubTitle: 'Operations & Management Hub',
       signInTitle: 'Management Sign In',
-      signInSubtitle: 'Operations and catalog control for Bab Al Hara supervisors and managers',
+      signInSubtitle: 'Operations and catalog control for restaurant supervisors and managers',
       signIn: 'Sign In',
       signingIn: 'Signing in…',
       email: 'Email',
@@ -2590,6 +2777,7 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       navOperations: 'Operations Center',
       navEmployees: 'Employees',
       navReports: 'Reports & Analytics',
+      navSettings: 'Restaurant Settings',
       viewCustomerMenu: 'View Customer Menu',
       operations: {
         title: 'Operations Command Center',
@@ -2618,7 +2806,7 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
         activeQueue: {
           title: 'Active Order Flow',
           emptyActive: 'No active orders right now',
-          searchPlaceholder: 'Search by order code (e.g. BH-)...',
+          searchPlaceholder: 'Search by order code, name, or address…',
           filterAll: 'All Active',
           filterPending: 'Pending',
           filterPreparing: 'Preparing',
@@ -2700,6 +2888,56 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
         saveError: 'Failed to update restaurant status. Please try again.',
         staleError: 'Restaurant status was updated by another manager. Data refreshed.',
         refreshPrompt: 'Refresh Data',
+      },
+      setupPrompt: {
+        title: 'Complete your restaurant setup',
+        body: 'Your restaurant identity is not configured yet. Add your name, logo, colors, and contact details so customers see your own brand.',
+        action: 'Open restaurant settings',
+      },
+      settings: {
+        title: 'Restaurant Settings',
+        subtitle:
+          'Your restaurant identity as customers see it: name, logo, colors, contact details, and receipt text. This page doubles as the first-run setup step after installation.',
+        identitySection: 'Identity & Logo',
+        contactSection: 'Contact & Operations',
+        receiptSection: 'Receipt & Taxes',
+        nameAr: 'Restaurant name (Arabic)',
+        nameEn: 'Restaurant name (English)',
+        taglineAr: 'Tagline (Arabic)',
+        taglineEn: 'Tagline (English)',
+        logo: 'Restaurant logo',
+        logoHint:
+          'PNG, JPG, or WEBP image up to 5 MB. Without a logo, the first letter of the restaurant name is shown.',
+        uploadLogo: 'Upload logo',
+        changeLogo: 'Change logo',
+        removeLogo: 'Remove logo',
+        primaryColor: 'Primary color',
+        primaryColorHint:
+          'Applied to buttons and headings on the customer site as soon as you save.',
+        phone: 'Phone number',
+        whatsapp: 'WhatsApp number',
+        addressAr: 'Address (Arabic)',
+        addressEn: 'Address (English)',
+        workingHoursAr: 'Working hours (Arabic)',
+        workingHoursEn: 'Working hours (English)',
+        aboutAr: 'About the restaurant (Arabic)',
+        aboutEn: 'About the restaurant (English)',
+        receiptFooterAr: 'Receipt footer text (Arabic)',
+        receiptFooterEn: 'Receipt footer text (English)',
+        taxPercent: 'VAT percent (%)',
+        serviceChargePercent: 'Service charge percent (%)',
+        percentHint:
+          'Leave a percent at zero to hide its line from the receipt. These percents are shown on the receipt only and never change the order total.',
+        saveButton: 'Save settings',
+        saving: 'Saving…',
+        savedSuccess: 'Restaurant settings saved successfully.',
+        saveError: 'Failed to save settings. Please try again.',
+        staleError:
+          'Settings were updated by another manager. The displayed data has been refreshed.',
+        logoSavedSuccess: 'Restaurant logo updated successfully.',
+        logoError: 'Could not update the logo. Check the image format and size.',
+        lastUpdated: 'Last updated',
+        updatedBy: 'By',
       },
       stats: {
         title: 'Catalog Statistics',
@@ -2809,6 +3047,19 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
         removeImageConfirmNo: 'Cancel',
         noImagePlaceholder: 'No image',
         retryUpload: 'Retry image upload',
+        importTitle: 'Import Menu from File',
+        importButton: 'Import from file',
+        importDescription:
+          'Upload an Excel (xlsx) or CSV file to add categories and items in bulk. Categories named in the file are created automatically when missing, and any error in the file stops the whole import without saving a single item.',
+        importChooseFile: 'Choose menu file',
+        importTemplateButton: 'Download CSV template',
+        importing: 'Importing…',
+        importSuccess: 'Import completed successfully.',
+        importErrorsTitle:
+          'The import could not be completed — fix the following errors and upload again:',
+        importRowLabel: 'Row',
+        importFileRowLabel: 'File',
+        importFailed: 'Could not import the file. Please try again.',
       },
       tabs: {
         categories: 'Categories',
@@ -2886,6 +3137,7 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
     reports: {
       title: 'Sales & Operational Reports',
       subtitle: 'Accurate metrics for sales revenue, fulfillment channels, and kitchen timing',
+      printReport: 'Print report',
       datePresetLabel: 'Time Period',
       presetToday: 'Today',
       presetYesterday: 'Yesterday',
@@ -2912,6 +3164,8 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
         averageOrderValueHint: 'Average revenue per completed order',
         totalOrdersPlaced: 'Total Orders Placed',
         totalOrdersPlacedHint: 'Includes all orders created in this timeframe',
+        cashRevenue: 'Total Cash Collected',
+        cashRevenueHint: 'Sales from delivered cash orders',
       },
       trends: {
         title: 'Daily Sales & Order Volume Trend',
@@ -2946,6 +3200,19 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
         quantitySold: 'Qty Sold',
         totalRevenue: 'Revenue Contribution',
         emptyNotice: 'No item sales recorded in this date range',
+      },
+      statusBreakdown: {
+        title: 'Orders by Status',
+        subtitle: 'Number of orders at each stage of the order lifecycle in the selected period',
+        ordersLabel: 'orders',
+      },
+      statuses: {
+        Pending: 'Pending',
+        Confirmed: 'Confirmed',
+        Preparing: 'Preparing',
+        Ready: 'Ready',
+        OnTheWay: 'On the way',
+        Delivered: 'Delivered',
       },
       timing: {
         title: 'Operational Timing & Peak Hours',
@@ -2985,7 +3252,7 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       orderNow: 'Order Food Now',
       exploreMenu: 'Explore Full Menu',
       badgeFresh: '100% Fresh Daily Halal Meat',
-      highlightsTitle: 'Why Bab Al Hara?',
+      highlightsTitle: 'Why do our customers choose us?',
       feature1Title: 'Fresh Meats Daily',
       feature1Desc:
         'We carefully source premium fresh local meats slaughtered daily under rigorous standards.',
@@ -3000,9 +3267,9 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       specialsTitle: 'Popular Signature Dishes',
       specialsSubtitle:
         'A curated selection of our most loved grills, sandwiches, and hot Levantine appetizers.',
-      aboutStoryTitle: 'The Bab Al Hara Story',
+      aboutStoryTitle: 'Our Story',
       aboutStoryBody:
-        'Our journey started from a profound love for traditional Levantine gastronomy. At Bab Al Hara, we bring the culinary spirit of Old Damascus to your table with uncompromising quality and warm hospitality.',
+        'We prepare our dishes fresh every day with carefully selected ingredients, holding every order to the highest standards of quality, cleanliness, and fast service.',
       readMore: 'Learn More About Us',
       reviewsTitle: 'Guest Testimonials',
       review1Text:
@@ -3017,14 +3284,13 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
     },
     about: {
       eyebrow: 'Heritage & Vision',
-      title: 'About Us — Bab Al Hara',
-      subtitle:
-        'A passionate journey in Levantine culinary traditions, dedicated to serving authentic taste and generous hospitality.',
-      storyTitle: 'Levantine Charcoal Heritage',
+      title: 'About Us',
+      subtitle: 'Get to know our restaurant and our values in cooking and hospitality.',
+      storyTitle: 'Our Restaurant Story',
       storyParagraph1:
-        'Bab Al Hara was founded to embody the warm spirit of Syrian hospitality and the iconic flavors of Damascus historic quarters. We embarked with a clear mission: reviving the art of natural wood-charcoal grilling using the finest fresh meats and authentic spices.',
+        'We believe a great meal starts with fresh ingredients and careful preparation. We select our ingredients daily and cook every dish to order, so it reaches you hot and consistent every time.',
       storyParagraph2:
-        'We do not simply prepare food; we create warm memories around your table. Our veteran master chefs craft tender kebabs, shish tawook, lamb chops, and shawarma sandwiches using 100% fresh daily local meats.',
+        'Our team works to make ordering effortless: browse the menu, order in minutes, and track your order live until it arrives.',
       valuesTitle: 'Our Core Principles',
       value1Title: 'Uncompromising Quality',
       value1Desc:
@@ -3041,12 +3307,12 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       statCustomersLabel: 'Wood & Charcoal Fire',
       statDishes: 'Authentic',
       statDishesLabel: 'Levantine Heritage',
-      ctaTitle: 'Ready to Experience Authentic Levantine Flavors?',
+      ctaTitle: 'Ready to order your meal?',
       ctaButton: 'Browse Menu & Order Now',
     },
     contact: {
       eyebrow: 'Get in Touch',
-      title: 'Contact Us — Bab Al Hara',
+      title: 'Contact Us',
       subtitle:
         'We are here to answer your questions, handle custom inquiries, and assist you around the clock.',
       phoneTitle: 'Direct Hotline',
@@ -3097,7 +3363,7 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
     },
     profile: {
       title: 'My Profile & Details',
-      greeting: 'Welcome to Bab Al Hara',
+      greeting: 'Welcome to our restaurant',
       guestBadge: 'Secure Local Profile',
       memberBadge: 'Verified Customer Account',
       signOut: 'Sign Out',
@@ -3146,7 +3412,7 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       signUpSubmit: 'Sign Up & Continue',
       continueAsGuest: 'Continue as Guest (No Registration)',
       guestNotice: 'You can order immediately as a guest with no mandatory account creation.',
-      successNotice: 'Signed in successfully! Welcome to Bab Al Hara.',
+      successNotice: 'Signed in successfully! Welcome.',
       validationError: 'Please ensure all required fields are filled out correctly.',
     },
     orderDetails: {
@@ -3168,14 +3434,14 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
     },
     footer: {
       description:
-        'Bab Al Hara Restaurant — Premium authentic Levantine charcoal grills and heritage specialties.',
+        'Order directly from our restaurant with no middlemen — fresh dishes cooked to order and fast delivery.',
       quickLinksTitle: 'Quick Links',
       workingHoursTitle: 'Working Hours',
       workingHoursValue: 'Open daily for direct ordering',
       contactTitle: 'Contact Us',
       branchesTitle: 'Branches & Delivery',
       branchesValue: 'Delivery and takeaway available',
-      copyright: 'All rights reserved © Bab Al Hara Restaurant. Authentic Levantine Taste.',
+      copyright: 'All rights reserved © ',
     },
   },
 };

@@ -28,6 +28,27 @@ describe('ProfilePage', () => {
     const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
 
+    http.expectOne('/api/restaurant/profile').flush({
+      nameAr: 'المطعم',
+      nameEn: 'Restaurant',
+      taglineAr: null,
+      taglineEn: null,
+      logoUrl: null,
+      primaryColor: '#ea580c',
+      phone: null,
+      whatsApp: null,
+      addressAr: null,
+      addressEn: null,
+      workingHoursAr: null,
+      workingHoursEn: null,
+      aboutAr: null,
+      aboutEn: null,
+      receiptFooterAr: null,
+      receiptFooterEn: null,
+      taxPercent: 0,
+      serviceChargePercent: 0,
+    });
+
     http.expectOne('/api/customer/auth/session').flush({
       isAuthenticated: false,
       id: null,

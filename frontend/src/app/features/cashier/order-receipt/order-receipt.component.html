@@ -1,0 +1,115 @@
+<div class="receipt-overlay">
+  <div class="receipt-actions no-print">
+    <button type="button" class="btn btn-primary" (click)="print()">
+      🖨 {{ copy().cashier.receipt.printButton }}
+    </button>
+    <button type="button" class="btn btn-secondary" (click)="close()">✕</button>
+  </div>
+
+  <article
+    id="printable-receipt"
+    class="receipt"
+    [attr.dir]="language.current() === 'ar' ? 'rtl' : 'ltr'"
+  >
+    <header class="receipt__header">
+      @if (profile.logoUrl(); as logoUrl) {
+        <img class="receipt__logo" [src]="logoUrl" alt="" />
+      }
+      <h1 class="receipt__name">{{ profile.name() }}</h1>
+      @if (profile.profile().phone; as phone) {
+        <p class="receipt__meta" dir="ltr">{{ phone }}</p>
+      }
+      @if (profile.address(); as address) {
+        <p class="receipt__meta">{{ address }}</p>
+      }
+    </header>
+
+    <div class="receipt__divider" aria-hidden="true"></div>
+
+    <p class="receipt__title">{{ copy().cashier.receipt.title }}</p>
+    <dl class="receipt__facts">
+      <div>
+        <dt>{{ copy().cashier.receipt.orderNumber }}</dt>
+        <dd dir="ltr">#{{ order().publicCode }}</dd>
+      </div>
+      <div>
+        <dt>{{ copy().cashier.receipt.dateTime }}</dt>
+        <dd>{{ order().createdAt | date: 'medium' }}</dd>
+      </div>
+      <div>
+        <dt>{{ copy().cashier.customer }}</dt>
+        <dd>{{ order().customerName }}</dd>
+      </div>
+      <div>
+        <dt>{{ copy().cashier.payment }}</dt>
+        <dd>{{ copy().common.cash }}</dd>
+      </div>
+    </dl>
+
+    <div class="receipt__divider" aria-hidden="true"></div>
+
+    <table class="receipt__items">
+      <thead>
+        <tr>
+          <th>{{ copy().cashier.receipt.item }}</th>
+          <th class="num">{{ copy().cashier.receipt.quantity }}</th>
+          <th class="num">{{ copy().cashier.receipt.unitPrice }}</th>
+          <th class="num">{{ copy().cashier.receipt.lineTotal }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of order().items; track $index) {
+          <tr>
+            <td>{{ itemName(item) }}</td>
+            <td class="num">{{ item.quantity }}</td>
+            <td class="num">{{ money(item.unitPrice) }}</td>
+            <td class="num">{{ money(item.lineTotal) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="receipt__divider" aria-hidden="true"></div>
+
+    <dl class="receipt__totals">
+      <div>
+        <dt>{{ copy().cashier.subtotal }}</dt>
+        <dd>{{ money(order().subtotal) }}</dd>
+      </div>
+      @if (order().deliveryFee > 0) {
+        <div>
+          <dt>{{ copy().cashier.deliveryFee }}</dt>
+          <dd>{{ money(order().deliveryFee) }}</dd>
+        </div>
+      }
+      @if (profile.profile().taxPercent > 0) {
+        <div class="receipt__note-line">
+          <dt>
+            {{ copy().cashier.receipt.taxLabel }} ({{ profile.profile().taxPercent }}٪) —
+            {{ copy().cashier.receipt.includedInTotalNote }}
+          </dt>
+          <dd></dd>
+        </div>
+      }
+      @if (profile.profile().serviceChargePercent > 0) {
+        <div class="receipt__note-line">
+          <dt>
+            {{ copy().cashier.receipt.serviceLabel }} ({{
+              profile.profile().serviceChargePercent
+            }}٪) — {{ copy().cashier.receipt.includedInTotalNote }}
+          </dt>
+          <dd></dd>
+        </div>
+      }
+      <div class="receipt__grand-total">
+        <dt>{{ copy().cashier.total }}</dt>
+        <dd>{{ money(order().total) }}</dd>
+      </div>
+    </dl>
+
+    @if (profile.receiptFooter(); as footer) {
+      <div class="receipt__divider" aria-hidden="true"></div>
+      <p class="receipt__footer">{{ footer }}</p>
+    }
+  </article>
+</div>

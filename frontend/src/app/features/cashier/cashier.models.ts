@@ -32,6 +32,8 @@ export interface CashierOrderItemDto {
   productNameAr: string;
   productNameEn: string;
   quantity: number;
+  unitPrice: number;
+  lineTotal: number;
 }
 
 export interface OrderDriverAssignedEvent {

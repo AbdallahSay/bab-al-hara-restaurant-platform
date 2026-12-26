@@ -1,7 +1,7 @@
 ﻿<div class="mgmt-layout">
   <header class="mgmt-header">
     <div class="mgmt-header__brand">
-      <h1 class="brand-title">{{ copy().brand.name }}</h1>
+      <h1 class="brand-title">{{ profile.name() }}</h1>
       <span class="mgmt-badge">{{ copy().management.title }}</span>
     </div>
     <div class="mgmt-header__nav">
@@ -16,6 +16,7 @@
         copy().management.navEmployees
       }}</a>
       <a routerLink="/management/reports" class="nav-link">{{ copy().management.navReports }}</a>
+      <a routerLink="/management/settings" class="nav-link">{{ copy().management.navSettings }}</a>
       <a routerLink="/" class="nav-link nav-link--customer" target="_blank">
         {{ copy().management.viewCustomerMenu }} â†—
       </a>
@@ -72,6 +73,9 @@
         <button type="button" class="btn-close" (click)="feedbackMessage.set(null)">âœ•</button>
       </div>
     }
+
+    <!-- Bulk menu import (CSV / XLSX) -->
+    <app-menu-import-panel (imported)="loadAll()" />
 
     <!-- Tabs -->
     <div class="tabs-nav" role="tablist">

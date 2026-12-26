@@ -1,0 +1,56 @@
+<section class="import-panel" aria-labelledby="menu-import-title">
+  <div class="import-panel__header">
+    <div>
+      <h3 id="menu-import-title">{{ copy().management.menuItems.importTitle }}</h3>
+      <p>{{ copy().management.menuItems.importDescription }}</p>
+    </div>
+    <div class="import-panel__actions">
+      <button type="button" class="btn btn-secondary btn-sm" (click)="downloadTemplate()">
+        {{ copy().management.menuItems.importTemplateButton }}
+      </button>
+      <label class="btn btn-primary btn-sm import-file-label">
+        {{
+          importing()
+            ? copy().management.menuItems.importing
+            : copy().management.menuItems.importChooseFile
+        }}
+        <input
+          type="file"
+          accept=".csv,.xlsx"
+          class="visually-hidden"
+          [disabled]="importing()"
+          (change)="onFileSelected($event)"
+        />
+      </label>
+    </div>
+  </div>
+
+  @if (result(); as importResult) {
+    <div class="alert alert-success" role="status">
+      <p>
+        {{ copy().management.menuItems.importSuccess }}
+        — {{ copy().management.tabs.categories }}: {{ importResult.categoriesCreated }} /
+        {{ copy().management.tabs.menuItems }}: {{ importResult.itemsImported }}
+      </p>
+    </div>
+  }
+
+  @if (errors().length > 0) {
+    <div class="alert alert-error" role="alert">
+      <p class="alert-title">{{ copy().management.menuItems.importErrorsTitle }}</p>
+      <ul class="import-errors">
+        @for (error of errors(); track $index) {
+          <li>
+            <strong>{{ rowLabel(error) }}:</strong> {{ error.message }}
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (failed()) {
+    <div class="alert alert-error" role="alert">
+      <p>{{ copy().management.menuItems.importFailed }}</p>
+    </div>
+  }
+</section>

@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { LanguageService } from '../../core/i18n/language.service';
+import { RestaurantProfileService } from '../../core/restaurant/restaurant-profile.service';
 import { Language } from '../../core/i18n/translations';
 import { StaffSessionService } from '../kitchen/staff-session.service';
 
@@ -22,6 +23,7 @@ export class DriverSignInPage {
 
   protected readonly language = inject(LanguageService);
   protected readonly copy = this.language.copy;
+  protected readonly profile = inject(RestaurantProfileService);
   protected readonly submitted = signal(false);
   protected readonly sending = signal(false);
   protected readonly failed = signal(false);

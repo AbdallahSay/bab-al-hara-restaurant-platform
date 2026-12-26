@@ -19,6 +19,7 @@ import { Language } from '../../core/i18n/translations';
 import { CashierApiService } from './cashier-api.service';
 import { CashierHubService } from './cashier-hub.service';
 import { CashierOrderDto, CashierOrderItemDto, DriverSummaryDto } from './cashier.models';
+import { OrderReceiptComponent } from './order-receipt/order-receipt.component';
 import { StaffSessionService } from '../kitchen/staff-session.service';
 
 export type PageState = 'loading' | 'ready' | 'error';
@@ -26,6 +27,7 @@ export type QueueFilter = 'all' | 'takeaway' | 'delivery' | 'unpaid';
 
 @Component({
   selector: 'app-cashier-page',
+  imports: [OrderReceiptComponent],
   templateUrl: './cashier-page.html',
   styleUrl: './cashier-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,6 +53,7 @@ export class CashierPage implements OnInit, OnDestroy {
   protected readonly newOrderBanner = signal<string | null>(null);
   protected readonly now = signal(Date.now());
   protected readonly staffDisplayName = signal<string | null>(null);
+  protected readonly receiptOrder = signal<CashierOrderDto | null>(null);
 
   // Handoff confirmation state (Takeaway)
   protected readonly inFlightHandoffs = signal<Set<string>>(new Set());
@@ -271,6 +274,10 @@ export class CashierPage implements OnInit, OnDestroy {
 
   protected itemName(item: CashierOrderItemDto): string {
     return localizedText(this.language.current(), item.productNameAr, item.productNameEn);
+  }
+
+  protected printReceipt(order: CashierOrderDto): void {
+    this.receiptOrder.set(order);
   }
 
   protected elapsedMinutes(value: string): number {

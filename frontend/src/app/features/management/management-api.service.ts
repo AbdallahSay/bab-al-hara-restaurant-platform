@@ -8,16 +8,19 @@ import {
   CategoryManagementDto,
   CreateCategoryRequest,
   CreateMenuItemRequest,
+  MenuImportResultDto,
   MenuItemManagementDto,
   ManagementReportResponse,
   OperationsCommandCenterResponse,
   ReportQueryParams,
   RestaurantControlDto,
+  RestaurantProfileDto,
   ToggleActiveRequest,
   ToggleMenuItemAvailabilityRequest,
   UpdateCategoryRequest,
   UpdateMenuItemRequest,
   UpdateRestaurantControlRequest,
+  UpdateRestaurantProfileRequest,
 } from './management.models';
 
 @Injectable({ providedIn: 'root' })
@@ -40,6 +43,79 @@ export class ManagementApiService {
         this.http.put<RestaurantControlDto>(
           `${this.apiBaseUrl}/management/restaurant/status`,
           request,
+          {
+            headers: { 'X-XSRF-TOKEN': token },
+            withCredentials: true,
+          },
+        ),
+      ),
+    );
+  }
+
+  getRestaurantProfile(): Observable<RestaurantProfileDto> {
+    return this.http.get<RestaurantProfileDto>(`${this.apiBaseUrl}/management/restaurant/profile`, {
+      withCredentials: true,
+    });
+  }
+
+  updateRestaurantProfile(
+    request: UpdateRestaurantProfileRequest,
+  ): Observable<RestaurantProfileDto> {
+    return this.customerApi.antiforgeryToken().pipe(
+      switchMap((token) =>
+        this.http.put<RestaurantProfileDto>(
+          `${this.apiBaseUrl}/management/restaurant/profile`,
+          request,
+          {
+            headers: { 'X-XSRF-TOKEN': token },
+            withCredentials: true,
+          },
+        ),
+      ),
+    );
+  }
+
+  uploadRestaurantLogo(file: File): Observable<RestaurantProfileDto> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.customerApi.antiforgeryToken().pipe(
+      switchMap((token) =>
+        this.http.post<RestaurantProfileDto>(
+          `${this.apiBaseUrl}/management/restaurant/profile/logo`,
+          formData,
+          {
+            headers: { 'X-XSRF-TOKEN': token },
+            withCredentials: true,
+          },
+        ),
+      ),
+    );
+  }
+
+  removeRestaurantLogo(): Observable<RestaurantProfileDto> {
+    return this.customerApi.antiforgeryToken().pipe(
+      switchMap((token) =>
+        this.http.delete<RestaurantProfileDto>(
+          `${this.apiBaseUrl}/management/restaurant/profile/logo`,
+          {
+            headers: { 'X-XSRF-TOKEN': token },
+            withCredentials: true,
+          },
+        ),
+      ),
+    );
+  }
+
+  importMenuItems(file: File): Observable<MenuImportResultDto> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.customerApi.antiforgeryToken().pipe(
+      switchMap((token) =>
+        this.http.post<MenuImportResultDto>(
+          `${this.apiBaseUrl}/management/menu-items/import`,
+          formData,
           {
             headers: { 'X-XSRF-TOKEN': token },
             withCredentials: true,

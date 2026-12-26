@@ -7,6 +7,7 @@ using BabAlHara.Application.Ordering;
 using BabAlHara.Application.Operations;
 using BabAlHara.Application.Reporting;
 using BabAlHara.Application.RestaurantControl;
+using BabAlHara.Application.RestaurantProfile;
 using BabAlHara.Application.Tracking;
 using BabAlHara.Infrastructure.Cashier;
 using BabAlHara.Infrastructure.Catalog;
@@ -19,6 +20,7 @@ using BabAlHara.Infrastructure.Reporting;
 using BabAlHara.Infrastructure.Ordering;
 using BabAlHara.Infrastructure.Persistence;
 using BabAlHara.Infrastructure.RestaurantControl;
+using BabAlHara.Infrastructure.RestaurantProfile;
 using BabAlHara.Infrastructure.Tracking;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -76,6 +78,8 @@ public static class DependencyInjection
         services.AddSingleton<IOrderCodeGenerator, PublicOrderCodeGenerator>();
         services.AddScoped<IMenuQueryService, MenuQueryService>();
         services.AddScoped<IManagementCatalogService, ManagementCatalogService>();
+        services.AddScoped<IMenuFileParser, MenuFileParser>();
+        services.AddScoped<IMenuImportService, MenuImportService>();
         services.AddScoped<IDeliveryAreaQueryService, DeliveryAreaQueryService>();
         services.AddScoped<IOrderApplicationService, OrderApplicationService>();
         services.AddScoped<IKitchenOrderQueryService, KitchenOrderQueryService>();
@@ -84,10 +88,13 @@ public static class DependencyInjection
         services.AddScoped<IDriverOrderService, DriverApplicationService>();
         services.AddScoped<ICustomerOrderTrackingService, CustomerOrderTrackingService>();
         services.AddScoped<IRestaurantControlService, RestaurantControlService>();
+        services.AddScoped<IRestaurantProfileService, RestaurantProfileService>();
         services.AddScoped<IOperationsQueryService, OperationsQueryService>();
         services.AddScoped<BabAlHara.Application.Employees.IEmployeeManagementService, BabAlHara.Infrastructure.Employees.EmployeeManagementService>();
         services.AddScoped<IReportingService, ReportingService>();
         services.AddScoped<DevelopmentDataSeeder>();
+        services.AddScoped<FirstAdminSeeder>();
+        services.AddScoped<DemoDataSeeder>();
 
         return services;
     }

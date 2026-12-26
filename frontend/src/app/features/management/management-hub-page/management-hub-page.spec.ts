@@ -15,6 +15,7 @@ describe('ManagementHubPage', () => {
     getCategories: ReturnType<typeof vi.fn>;
     getMenuItems: ReturnType<typeof vi.fn>;
     getRestaurantControlStatus: ReturnType<typeof vi.fn>;
+    getRestaurantProfile: ReturnType<typeof vi.fn>;
   };
   let sessionMock: {
     signOut: ReturnType<typeof vi.fn>;
@@ -100,6 +101,31 @@ describe('ManagementHubPage', () => {
     apiMock = {
       getCategories: vi.fn().mockReturnValue(of(MOCK_CATEGORIES)),
       getMenuItems: vi.fn().mockReturnValue(of(MOCK_ITEMS)),
+      getRestaurantProfile: vi.fn().mockReturnValue(
+        of({
+          nameAr: 'مطعم تجريبي',
+          nameEn: 'Test Restaurant',
+          taglineAr: null,
+          taglineEn: null,
+          logoUrl: null,
+          primaryColor: '#ea580c',
+          phone: null,
+          whatsApp: null,
+          addressAr: null,
+          addressEn: null,
+          workingHoursAr: null,
+          workingHoursEn: null,
+          aboutAr: null,
+          aboutEn: null,
+          receiptFooterAr: null,
+          receiptFooterEn: null,
+          taxPercent: 0,
+          serviceChargePercent: 0,
+          updatedAtUtc: '2026-08-17T00:00:00Z',
+          updatedByStaffDisplayName: 'Manager',
+          rowVersion: 'token',
+        }),
+      ),
       getRestaurantControlStatus: vi.fn().mockReturnValue(
         of({
           acceptingOrders: true,

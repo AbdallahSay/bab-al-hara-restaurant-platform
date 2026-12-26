@@ -2,7 +2,7 @@
   <!-- Management Header -->
   <header class="mgmt-header">
     <div class="mgmt-header__brand">
-      <h1 class="brand-title">{{ copy().brand.name }}</h1>
+      <h1 class="brand-title">{{ profile.name() }}</h1>
       <span class="mgmt-badge">{{ copy().management.title }}</span>
     </div>
 
@@ -18,6 +18,7 @@
       <a routerLink="/management/reports" class="nav-link is-active">{{
         copy().management.navReports
       }}</a>
+      <a routerLink="/management/settings" class="nav-link">{{ copy().management.navSettings }}</a>
       <a routerLink="/" class="nav-link nav-link--customer" target="_blank" rel="noopener">
         {{ copy().management.viewCustomerMenu }} ↗
       </a>
@@ -177,6 +178,10 @@
           <span class="refresh-icon" [class.is-spinning]="refreshing() || loading()">↻</span>
           <span>{{ refreshing() ? copy().reports.refreshing : copy().reports.refresh }}</span>
         </button>
+        <button type="button" class="btn-refresh btn-print" (click)="printReport()">
+          <span aria-hidden="true">🖨</span>
+          <span>{{ copy().reports.printReport }}</span>
+        </button>
       </div>
     </section>
 
@@ -280,6 +285,39 @@
           </div>
           <p class="kpi-hint">{{ copy().reports.summary.totalOrdersPlacedHint }}</p>
         </article>
+
+        <!-- 5. Cash Revenue Collected -->
+        <article class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-title">{{ copy().reports.summary.cashRevenue }}</span>
+            <span class="kpi-badge kpi-badge--success">EGP</span>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value">{{ formatCurrency(cashRevenue()) }}</span>
+          </div>
+          <p class="kpi-hint">{{ copy().reports.summary.cashRevenueHint }}</p>
+        </article>
+      </section>
+
+      <!-- Orders by Status -->
+      <section class="report-section status-breakdown-section">
+        <div class="section-header">
+          <div class="section-header__text">
+            <h3 class="section-title">{{ copy().reports.statusBreakdown.title }}</h3>
+            <p class="section-subtitle">{{ copy().reports.statusBreakdown.subtitle }}</p>
+          </div>
+        </div>
+        <div class="status-breakdown-grid">
+          @for (entry of statusBreakdown(); track entry.status) {
+            <div class="status-tile">
+              <span class="status-tile__label">{{ statusLabel(entry.status) }}</span>
+              <span class="status-tile__count">{{ entry.orderCount }}</span>
+              <span class="status-tile__unit">{{
+                copy().reports.statusBreakdown.ordersLabel
+              }}</span>
+            </div>
+          }
+        </div>
       </section>
 
       <!-- Sales & Order Trend Section -->
@@ -514,20 +552,20 @@
             <div class="timing-tiles-grid">
               <div class="timing-tile">
                 <span class="timing-label">{{ copy().reports.timing.avgPrepTime }}</span>
-                <span class="timing-value">{{
-                  formatMinutes(timing.averagePreparationMinutes)
-                }}</span>
+                <span class="timing-value">{{ formatMinutes(timing.averagePrepTimeMinutes) }}</span>
                 <span class="timing-hint">{{ copy().reports.timing.avgPrepTimeHint }}</span>
               </div>
               <div class="timing-tile">
                 <span class="timing-label">{{ copy().reports.timing.avgDeliveryTime }}</span>
-                <span class="timing-value">{{ formatMinutes(timing.averageDeliveryMinutes) }}</span>
+                <span class="timing-value">{{
+                  formatMinutes(timing.averageDeliveryTransitTimeMinutes)
+                }}</span>
                 <span class="timing-hint">{{ copy().reports.timing.avgDeliveryTimeHint }}</span>
               </div>
               <div class="timing-tile">
                 <span class="timing-label">{{ copy().reports.timing.avgTotalTime }}</span>
                 <span class="timing-value">{{
-                  formatMinutes(timing.averageTotalFulfillmentMinutes)
+                  formatMinutes(timing.averageTotalFulfillmentTimeMinutes)
                 }}</span>
                 <span class="timing-hint">{{ copy().reports.timing.avgTotalTimeHint }}</span>
               </div>
@@ -547,22 +585,22 @@
                   class="hourly-bar-col"
                   tabindex="0"
                   [attr.aria-label]="
-                    hourItem.hourLabel +
-                    ': ' +
-                    hourItem.orderCount +
-                    ' orders, ' +
-                    formatCurrency(hourItem.revenue)
+                    hourItem.hour +
+                    ':00: ' +
+                    hourItem.count +
+                    ' ' +
+                    copy().reports.timing.hourlyOrders
                   "
                 >
                   <div class="hourly-bar-track">
                     <div
                       class="hourly-bar-fill"
                       [style.height.%]="
-                        maxHourlyOrders() > 0 ? (hourItem.orderCount / maxHourlyOrders()) * 100 : 0
+                        maxHourlyOrders() > 0 ? (hourItem.count / maxHourlyOrders()) * 100 : 0
                       "
                     ></div>
                   </div>
-                  <span class="hourly-count">{{ hourItem.orderCount }}</span>
+                  <span class="hourly-count">{{ hourItem.count }}</span>
                   <span class="hourly-label">{{ hourItem.hour }}:00</span>
                 </div>
               }
@@ -579,15 +617,13 @@
                 <tr>
                   <th scope="col">{{ copy().reports.timing.hourlyHour }}</th>
                   <th scope="col">{{ copy().reports.timing.hourlyOrders }}</th>
-                  <th scope="col">{{ copy().reports.timing.hourlyRevenue }}</th>
                 </tr>
               </thead>
               <tbody>
                 @for (h of hourlyDistribution(); track h.hour) {
                   <tr>
-                    <td>{{ h.hourLabel }}</td>
-                    <td>{{ h.orderCount }}</td>
-                    <td>{{ formatCurrency(h.revenue) }}</td>
+                    <td>{{ h.hour }}:00</td>
+                    <td>{{ h.count }}</td>
                   </tr>
                 }
               </tbody>
@@ -628,7 +664,7 @@
                 </tr>
               </thead>
               <tbody>
-                @for (item of bestSellingItems(); track item.itemId) {
+                @for (item of bestSellingItems(); track item.menuItemId) {
                   <tr>
                     <td class="rank-col">
                       <span class="rank-badge" [class.rank-badge--top]="item.rank <= 3">{{
@@ -640,7 +676,7 @@
                     </td>
                     <td class="numeric-cell font-semibold">{{ item.quantitySold }}</td>
                     <td class="numeric-cell font-semibold">
-                      {{ formatCurrency(item.totalRevenue) }}
+                      {{ formatCurrency(item.revenueContribution) }}
                     </td>
                   </tr>
                 }

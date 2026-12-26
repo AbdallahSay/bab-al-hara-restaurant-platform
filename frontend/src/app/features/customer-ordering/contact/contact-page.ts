@@ -10,6 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { LanguageService } from '../../../core/i18n/language.service';
+import { RestaurantProfileService } from '../../../core/restaurant/restaurant-profile.service';
 import { CustomerFooter } from '../../../shared/customer-footer/customer-footer';
 import { CustomerHeader } from '../../../shared/customer-header/customer-header';
 import { CustomerApiService } from '../customer-api.service';
@@ -27,6 +28,7 @@ export class ContactPage {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly language = inject(LanguageService);
   protected readonly copy = this.language.copy;
+  protected readonly profile = inject(RestaurantProfileService);
 
   protected readonly name = signal('');
   protected readonly phoneOrEmail = signal('');
@@ -37,14 +39,30 @@ export class ContactPage {
   protected readonly submitted = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
 
+  protected readonly displayPhone = computed(
+    () => this.profile.phone() || this.copy().contact.phoneValue,
+  );
+
+  protected readonly displayWhatsApp = computed(
+    () => this.profile.whatsApp() || this.copy().contact.whatsappValue,
+  );
+
+  protected readonly displayAddress = computed(
+    () => this.profile.address() || this.copy().contact.addressValue,
+  );
+
+  protected readonly displayHours = computed(
+    () => this.profile.workingHours() || this.copy().contact.hoursValue,
+  );
+
   protected readonly dialablePhone = computed(() => {
-    const raw = this.copy().contact.phoneValue;
+    const raw = this.displayPhone();
     const digits = raw.replace(/\D/g, '');
     return digits.length >= 8 ? raw : null;
   });
 
   protected readonly whatsappDigits = computed(() => {
-    const raw = this.copy().contact.whatsappValue;
+    const raw = this.displayWhatsApp();
     const digits = raw.replace(/\D/g, '');
     return digits.length >= 8 ? digits : null;
   });

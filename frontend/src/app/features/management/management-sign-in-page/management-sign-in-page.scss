@@ -119,6 +119,12 @@
   font-weight: 850;
   line-height: 1;
 }
+.brand-logo {
+  inline-size: 5rem;
+  block-size: 5rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
 
 .brand-name {
   display: grid;

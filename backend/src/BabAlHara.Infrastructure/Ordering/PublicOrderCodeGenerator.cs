@@ -16,6 +16,6 @@ public sealed class PublicOrderCodeGenerator : IOrderCodeGenerator
             randomPart[index] = Alphabet[RandomNumberGenerator.GetInt32(Alphabet.Length)];
         }
 
-        return $"BH-{timestamp:yyMMdd}-{randomPart}";
+        return $"ORD-{timestamp:yyMMdd}-{randomPart}";
     }
 }

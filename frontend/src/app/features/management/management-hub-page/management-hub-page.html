@@ -1,7 +1,7 @@
 <div class="hub-layout">
   <header class="hub-header">
     <div class="hub-header__brand">
-      <h1 class="brand-title">{{ copy().brand.name }}</h1>
+      <h1 class="brand-title">{{ profile.name() }}</h1>
       <span class="hub-badge">{{ copy().management.title }}</span>
     </div>
     <div class="hub-header__nav">
@@ -14,6 +14,7 @@
         copy().management.navEmployees
       }}</a>
       <a routerLink="/management/reports" class="nav-link">{{ copy().management.navReports }}</a>
+      <a routerLink="/management/settings" class="nav-link">{{ copy().management.navSettings }}</a>
       <a routerLink="/" class="nav-link nav-link--customer" target="_blank">
         {{ copy().management.viewCustomerMenu }} ↗
       </a>
@@ -44,6 +45,18 @@
   </header>
 
   <main class="hub-content">
+    @if (setupIncomplete()) {
+      <section class="setup-prompt" role="status">
+        <div class="setup-prompt__text">
+          <h2>{{ copy().management.setupPrompt.title }}</h2>
+          <p>{{ copy().management.setupPrompt.body }}</p>
+        </div>
+        <a routerLink="/management/settings" class="btn btn-primary">
+          {{ copy().management.setupPrompt.action }}
+        </a>
+      </section>
+    }
+
     <div class="hub-grid">
       <!-- Restaurant Operational Control -->
       <section class="hub-section hub-section--control">

@@ -1,0 +1,87 @@
+name: bab-al-hara-production
+
+# Single-restaurant production stack:
+#   database   - SQL Server 2025 (internal network only, port 1433 is NOT published)
+#   migrate    - one-off EF Core migration runner, exits when done
+#   seed-admin - one-off first-administrator bootstrap, exits when done
+#   api        - the application (API + Angular frontend from wwwroot)
+#
+# Start everything with:  bash infra/install.sh   (or .\infra\install.ps1)
+
+services:
+  database:
+    image: mcr.microsoft.com/mssql/server:2025-CU7-ubuntu-24.04@sha256:86cc6144ef39bb0fbed2329e1ad79b13ee82e7b2e4739213a0db0800e668a74a
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      # Express is the free, production-licensed edition and is enough for a
+      # single restaurant. Set a licensed edition here if the operator owns one.
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+    volumes:
+      - bab-al-hara-prod-sqlserver:/var/opt/mssql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -Q "SELECT 1" -b -o /dev/null',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    stop_grace_period: 30s
+
+  migrate:
+    image: bab-al-hara-migrator:latest
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      target: migrator
+    environment:
+      ConnectionStrings__Database: "Server=database,1433;Database=bab_al_hara;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env};Encrypt=True;TrustServerCertificate=True;Connect Timeout=30;Command Timeout=120"
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: "no"
+
+  seed-admin:
+    image: bab-al-hara-app:latest
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      target: runtime
+    command: ["--seed-admin"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Database: "Server=database,1433;Database=bab_al_hara;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env};Encrypt=True;TrustServerCertificate=True;Connect Timeout=30;Command Timeout=120"
+      Seed__AdminEmail: ${ADMIN_EMAIL:?Set ADMIN_EMAIL in .env}
+      Seed__AdminPassword: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
+  api:
+    image: bab-al-hara-app:latest
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      target: runtime
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Database: "Server=database,1433;Database=bab_al_hara;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env};Encrypt=True;TrustServerCertificate=True;Connect Timeout=30;Command Timeout=120"
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    depends_on:
+      database:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      seed-admin:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+
+volumes:
+  bab-al-hara-prod-sqlserver:

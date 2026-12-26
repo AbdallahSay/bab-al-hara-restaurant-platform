@@ -82,7 +82,8 @@ public sealed class ReportingService(
                 o.CreatedAt,
                 o.OrderType,
                 o.Total,
-                o.DeliveryFee
+                o.DeliveryFee,
+                o.PaymentMethod
             })
             .ToListAsync(cancellationToken);
 
@@ -256,6 +257,25 @@ public sealed class ReportingService(
             .Select(hour => new HourlyDistributionDto(hour, hourlyBuckets[hour]))
             .ToList();
 
+        // 8. Orders by status across the full range (every lifecycle status is
+        // listed, including zero-count statuses, so the owner sees the whole
+        // funnel) plus the cash total: revenue collected in cash from
+        // delivered orders. All current orders are cash, but the filter is
+        // explicit so a future payment method cannot silently inflate it.
+        var allStatuses = await baseOrdersQuery
+            .Select(o => o.Status)
+            .ToListAsync(cancellationToken);
+
+        var statusBreakdown = Enum.GetValues<OrderStatus>()
+            .Select(status => new StatusBreakdownItemDto(
+                status.ToString(),
+                allStatuses.Count(s => s == status)))
+            .ToList();
+
+        var cashRevenue = deliveredOrders
+            .Where(o => o.PaymentMethod == PaymentMethod.Cash)
+            .Sum(o => o.Total);
+
         var fulfillmentFilterStr = fulfillmentFilter.HasValue ? fulfillmentFilter.Value.ToString() : "All";
         var generatedAtUtc = timeProvider.GetUtcNow();
 
@@ -267,6 +287,8 @@ public sealed class ReportingService(
             summary,
             dailyTrends,
             fulfillmentBreakdown,
+            statusBreakdown,
+            cashRevenue,
             bestSellingItems,
             operationalTiming,
             hourlyDistribution);

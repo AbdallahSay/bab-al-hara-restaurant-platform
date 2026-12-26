@@ -5,7 +5,9 @@ namespace BabAlHara.Application.Cashier;
 public sealed record CashierOrderItemDto(
     string ProductNameAr,
     string ProductNameEn,
-    int Quantity);
+    int Quantity,
+    decimal UnitPrice,
+    decimal LineTotal);
 
 public sealed record CashierOrderDto(
     Guid Id,

@@ -40,6 +40,8 @@ const INITIAL_ORDER_TAKEAWAY: CashierOrderDto = {
       productNameAr: 'مشاوي مشكل',
       productNameEn: 'Mixed Grill',
       quantity: 2,
+      unitPrice: 75,
+      lineTotal: 150,
     },
   ],
 };
@@ -66,6 +68,8 @@ const INITIAL_ORDER_DELIVERY_UNASSIGNED: CashierOrderDto = {
       productNameAr: 'شاورما دجاج',
       productNameEn: 'Chicken Shawarma',
       quantity: 1,
+      unitPrice: 200,
+      lineTotal: 200,
     },
   ],
   driverId: null,

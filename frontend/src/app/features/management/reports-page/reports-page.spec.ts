@@ -49,33 +49,43 @@ describe('ReportsPage', () => {
         percentageOfTotal: 33,
       },
     },
+    statusBreakdown: [
+      { status: 'Pending', orderCount: 3 },
+      { status: 'Confirmed', orderCount: 5 },
+      { status: 'Preparing', orderCount: 8 },
+      { status: 'Ready', orderCount: 4 },
+      { status: 'OnTheWay', orderCount: 6 },
+      { status: 'Delivered', orderCount: 142 },
+    ],
+    cashRevenue: 48500.5,
     bestSellingItems: [
       {
         rank: 1,
-        itemId: 'item-1',
-        itemNameAr: 'شاورما دجاج ع الفحم',
-        itemNameEn: 'Charcoal Chicken Shawarma',
+        menuItemId: 'item-1',
+        nameAr: 'شاورما دجاج ع الفحم',
+        nameEn: 'Charcoal Chicken Shawarma',
         quantitySold: 120,
-        totalRevenue: 14400,
+        revenueContribution: 14400,
       },
       {
         rank: 2,
-        itemId: 'item-2',
-        itemNameAr: 'كباب حلبي مشكل',
-        itemNameEn: 'Aleppo Mixed Kebab',
+        menuItemId: 'item-2',
+        nameAr: 'كباب حلبي مشكل',
+        nameEn: 'Aleppo Mixed Kebab',
         quantitySold: 85,
-        totalRevenue: 21250,
+        revenueContribution: 21250,
       },
     ],
     operationalTiming: {
-      averagePreparationMinutes: 14.5,
-      averageDeliveryMinutes: 22.8,
-      averageTotalFulfillmentMinutes: 37.3,
+      averagePrepTimeMinutes: 14.5,
+      averageDeliveryTransitTimeMinutes: 22.8,
+      averageTotalFulfillmentTimeMinutes: 37.3,
+      hasSufficientData: true,
     },
     hourlyDistribution: [
-      { hour: 12, hourLabel: '12:00 PM', orderCount: 18, revenue: 6200 },
-      { hour: 13, hourLabel: '1:00 PM', orderCount: 32, revenue: 11500 },
-      { hour: 14, hourLabel: '2:00 PM', orderCount: 28, revenue: 9800 },
+      { hour: 12, count: 18 },
+      { hour: 13, count: 32 },
+      { hour: 14, count: 28 },
     ],
   };
 
@@ -107,11 +117,14 @@ describe('ReportsPage', () => {
         percentageOfTotal: 0,
       },
     },
+    statusBreakdown: [],
+    cashRevenue: 0,
     bestSellingItems: [],
     operationalTiming: {
-      averagePreparationMinutes: null,
-      averageDeliveryMinutes: null,
-      averageTotalFulfillmentMinutes: null,
+      averagePrepTimeMinutes: null,
+      averageDeliveryTransitTimeMinutes: null,
+      averageTotalFulfillmentTimeMinutes: null,
+      hasSufficientData: false,
     },
     hourlyDistribution: [],
   };
@@ -190,17 +203,18 @@ describe('ReportsPage', () => {
     );
   });
 
-  it('should render all 4 summary KPI cards with correct metric values', () => {
+  it('should render all 5 summary KPI cards with correct metric values', () => {
     fixture.detectChanges();
 
     const kpiValues = fixture.nativeElement.querySelectorAll('.kpi-value');
-    expect(kpiValues.length).toBe(4);
+    expect(kpiValues.length).toBe(5);
 
-    // Completed Sales, Completed Orders, AOV, Total Placed
+    // Completed Sales, Completed Orders, AOV, Total Placed, Cash Revenue
     expect(kpiValues[0].textContent).toContain(component.formatCurrency(48500.5));
     expect(kpiValues[1].textContent).toBe('142');
     expect(kpiValues[2].textContent).toContain(component.formatCurrency(341.55));
     expect(kpiValues[3].textContent).toBe('150');
+    expect(kpiValues[4].textContent).toContain(component.formatCurrency(48500.5));
   });
 
   it('should render daily sales trend chart and toggle accessible table view', () => {

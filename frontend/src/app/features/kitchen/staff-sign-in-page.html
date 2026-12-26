@@ -27,10 +27,14 @@
 
     <div class="auth-content">
       <a class="brand-lockup" routerLink="/" [attr.aria-label]="copy().brand.homeLabel">
-        <span class="brand-mark" aria-hidden="true">ب</span>
+        @if (profile.logoUrl(); as logoUrl) {
+          <img class="brand-logo" [src]="logoUrl" alt="" aria-hidden="true" />
+        } @else {
+          <span class="brand-mark" aria-hidden="true">{{ profile.brandInitial() }}</span>
+        }
         <span class="brand-name">
-          <strong lang="ar" dir="rtl">باب الحارة</strong>
-          <span lang="en" dir="ltr">Bab Al Hara</span>
+          <strong lang="ar" dir="rtl">{{ profile.profile().nameAr }}</strong>
+          <span lang="en" dir="ltr">{{ profile.profile().nameEn }}</span>
         </span>
       </a>
 

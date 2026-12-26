@@ -15,6 +15,7 @@ import { FormsModule } from '@angular/forms';
 import { EmployeeApiService } from '../employee-api.service';
 import { StaffSessionService } from '../../kitchen/staff-session.service';
 import { LanguageService } from '../../../core/i18n/language.service';
+import { RestaurantProfileService } from '../../../core/restaurant/restaurant-profile.service';
 import { EmployeeManagementDto, EmployeeRole } from '../employee.models';
 import { EmployeeFormDrawer } from '../employee-form-drawer/employee-form-drawer';
 
@@ -36,6 +37,7 @@ export class EmployeesPage implements OnInit {
   readonly language = inject(LanguageService);
 
   readonly copy = this.language.copy;
+  protected readonly profile = inject(RestaurantProfileService);
   readonly state = signal<ViewState>('loading');
   readonly employees = signal<EmployeeManagementDto[]>([]);
 

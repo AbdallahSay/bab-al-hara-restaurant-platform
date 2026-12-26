@@ -10,6 +10,7 @@ using BabAlHara.Api.Features.Operations;
 using BabAlHara.Api.Features.OrderTracking;
 using BabAlHara.Api.Features.Ordering;
 using BabAlHara.Api.Features.RestaurantControl;
+using BabAlHara.Api.Features.RestaurantProfile;
 using BabAlHara.Api.Features.Management;
 using BabAlHara.Api.Platform.Errors;
 using BabAlHara.Api.Platform.Health;
@@ -463,6 +464,49 @@ if (args.Contains("--seed-data", StringComparer.Ordinal))
 }
 
 //
+// First-Admin Bootstrap Command (any environment)
+// Creates the staff roles and the first administrator from
+// Seed:AdminEmail / Seed:AdminPassword, only when no staff user exists yet.
+//
+
+if (args.Contains("--seed-admin", StringComparer.Ordinal))
+{
+    var adminEmail = app.Configuration["Seed:AdminEmail"];
+    var adminPassword = app.Configuration["Seed:AdminPassword"];
+
+    if (string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrWhiteSpace(adminPassword))
+    {
+        throw new InvalidOperationException(
+            "Seed:AdminEmail and Seed:AdminPassword must be supplied " +
+            "through configuration or environment variables.");
+    }
+
+    await using var scope = app.Services.CreateAsyncScope();
+
+    var seeder = scope.ServiceProvider.GetRequiredService<FirstAdminSeeder>();
+
+    await seeder.SeedAsync(adminEmail, adminPassword, CancellationToken.None);
+
+    return;
+}
+
+//
+// Demo Data Command (explicit operator opt-in, any environment)
+// Loads the sales-demo restaurant with publicly documented demo credentials.
+//
+
+if (args.Contains("--seed-demo", StringComparer.Ordinal))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+
+    var seeder = scope.ServiceProvider.GetRequiredService<DemoDataSeeder>();
+
+    await seeder.SeedAsync(CancellationToken.None);
+
+    return;
+}
+
+//
 // Request Pipeline
 //
 
@@ -560,6 +604,7 @@ app.MapOperationsEndpoints();
 
 app.MapOrderTrackingEndpoints();
 app.MapRestaurantControlEndpoints();
+app.MapRestaurantProfileEndpoints();
 app.MapCustomerAuthEndpoints();
 app.MapContactEndpoints();
 

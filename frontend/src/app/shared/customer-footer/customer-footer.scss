@@ -53,6 +53,13 @@
         font-size: 1.25rem;
       }
 
+      &__logo {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: var(--radius-md, 0.75rem);
+        object-fit: cover;
+      }
+
       &__text {
         display: flex;
         flex-direction: column;

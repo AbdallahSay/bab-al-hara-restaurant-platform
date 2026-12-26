@@ -254,3 +254,16 @@ Delivered:
 ## Phase 11 â€” Future branch-readiness review
 
 Verify the architecture does not block future multi-branch support. Do not add branch UX/features unless approved.
+
+## Single-client sellable finish — white-label, setup, demo, install (2026-12-05)
+
+Status: COMPLETE (local) — the product is packaged as a one-time install for ONE restaurant. Multi-tenancy, subscription billing, and online payment gateways are explicitly out of scope; cash guest checkout remains the payment flow.
+
+Delivered:
+
+- **Reports completion**: orders-by-status breakdown (all six lifecycle statuses) and cash revenue (delivered cash orders) added to the management reports API and screen, with a printable report view. Existing daily trends, fulfillment breakdown, best sellers, operational timing, and hourly distribution were already implemented; the frontend models for best sellers / timing / hourly were aligned to the actual API contract.
+- **White-label restaurant profile**: singleton `RestaurantProfile` (migration `20261205064921_AddRestaurantProfile`) with public `GET /api/restaurant/profile` and management `GET/PUT /api/management/restaurant/profile` + logo upload/remove. Name (AR/EN), taglines, logo, primary color (applied at runtime as CSS variables, page titles via a custom TitleStrategy), phone/WhatsApp, address, working hours, about text, receipt footer, and display-only VAT/service percentages (default 0, never change totals). The running product ships with neutral defaults ("المطعم" / "Restaurant"); every hard-coded restaurant brand string was removed from UI copy, routes/titles, seed data, and the public order-code prefix (`BH-` -> `ORD-`).
+- **Guided first-run setup**: the management Settings screen is the one-stop setup form; the management hub shows a setup prompt until the profile is first saved. Menu import (CSV/XLSX, Arabic per-row errors, all-or-nothing) lives on the management Menu screen with a downloadable sample template.
+- **Cashier receipt**: printable receipt (profile identity, priced items, totals, order code, date/time, receipt footer) from the cashier order details via the browser print pipeline; cashier order items now expose unit price and line total.
+- **Install package**: `infra/compose.yaml` + multi-stage `infra/Dockerfile` (Angular build copied into the API wwwroot, mirroring the MonsterASP workflow), one-off `migrate` and `seed-admin` services, `infra/install.sh` / `infra/install.ps1` one-command installers with generated secrets, extended `.env.example`, and the bilingual `infra/DEPLOY.md`.
+- **Bootstrap & demo**: `--seed-admin` creates roles + the first administrator from `Seed:AdminEmail`/`Seed:AdminPassword` only when no staff user exists (any environment). `--seed-demo` (explicit opt-in) loads a demo restaurant: configured demo identity, 5 categories / 15 items, 3 delivery areas, 5 demo staff accounts, and 7 orders across the lifecycle.

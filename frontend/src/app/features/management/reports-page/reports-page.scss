@@ -1038,3 +1038,57 @@
     grid-template-columns: 1fr;
   }
 }
+
+.status-breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+
+.status-tile {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border-subtle, #e2e8f0);
+  border-radius: 10px;
+  padding: 0.875rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+
+  &__label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #64748b;
+  }
+
+  &__count {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.1;
+  }
+
+  &__unit {
+    font-size: 0.75rem;
+    color: #94a3b8;
+  }
+}
+
+@media print {
+  .mgmt-header,
+  .filters-bar,
+  .btn-print,
+  .btn-refresh {
+    display: none !important;
+  }
+
+  .mgmt-layout {
+    background: #ffffff;
+  }
+
+  .report-section,
+  .kpi-card,
+  .status-tile {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+}

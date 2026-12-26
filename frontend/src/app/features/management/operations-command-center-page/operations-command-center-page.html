@@ -2,7 +2,7 @@
   <!-- Top Management Header -->
   <header class="ops-header">
     <div class="ops-header__brand">
-      <h1 class="brand-title">{{ copy().brand.name }}</h1>
+      <h1 class="brand-title">{{ profile.name() }}</h1>
       <span class="ops-badge">{{ copy().management.title }}</span>
     </div>
 
@@ -16,6 +16,7 @@
         copy().management.navEmployees
       }}</a>
       <a routerLink="/management/reports" class="nav-link">{{ copy().management.navReports }}</a>
+      <a routerLink="/management/settings" class="nav-link">{{ copy().management.navSettings }}</a>
       <a routerLink="/" class="nav-link nav-link--customer" target="_blank" rel="noopener">
         {{ copy().management.viewCustomerMenu }} â†—
       </a>
