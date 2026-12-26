@@ -13,7 +13,7 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0.400-alpine AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405-alpine3.24 AS build
 WORKDIR /source
 COPY . .
 RUN dotnet restore backend/BabAlHara.sln --locked-mode \
@@ -29,7 +29,7 @@ WORKDIR /source
 RUN dotnet tool restore
 ENTRYPOINT ["sh", "-c", "dotnet tool run dotnet-ef database update --project backend/src/BabAlHara.Infrastructure/BabAlHara.Infrastructure.csproj --startup-project backend/src/BabAlHara.Api/BabAlHara.Api.csproj --configuration Release --no-build --connection \"$ConnectionStrings__Database\""]
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.11-alpine AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-alpine3.24 AS runtime
 WORKDIR /app
 COPY --from=build /app/publish .
 ENV ASPNETCORE_HTTP_PORTS=8080
