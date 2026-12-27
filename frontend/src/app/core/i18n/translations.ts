@@ -520,92 +520,102 @@ export interface UiCopy {
       readonly confirmPauseNo: string;
     };
     readonly operations: {
-      readonly title: string;
-      readonly subtitle: string;
       readonly refresh: string;
-      readonly realtimeConnected: string;
-      readonly realtimeReconnecting: string;
-      readonly realtimeDisconnected: string;
+      readonly refreshing: string;
+      readonly refreshed: string;
       readonly lastUpdated: string;
-      readonly summary: {
-        readonly activeOrders: string;
-        readonly pending: string;
-        readonly confirmed: string;
-        readonly preparing: string;
-        readonly ready: string;
-        readonly onTheWay: string;
-        readonly waitingDriver: string;
+      readonly live: {
+        readonly connected: string;
+        readonly connecting: string;
+        readonly reconnecting: string;
+        readonly disconnected: string;
+      };
+      readonly statuses: {
+        readonly Pending: string;
+        readonly Confirmed: string;
+        readonly Preparing: string;
+        readonly Ready: string;
+        readonly OnTheWay: string;
+        readonly Delivered: string;
+      };
+      readonly types: {
+        readonly Takeaway: string;
+        readonly Delivery: string;
       };
       readonly attention: {
         readonly title: string;
         readonly noAttention: string;
         readonly unassignedDelivery: string;
         readonly unacknowledgedPending: string;
-        readonly inspectAction: string;
+        readonly showAll: string;
+        readonly showLess: string;
       };
-      readonly activeQueue: {
+      readonly orders: {
         readonly title: string;
-        readonly emptyActive: string;
+        readonly statusFilter: string;
+        readonly typeFilter: string;
+        readonly all: string;
+        readonly allTypes: string;
+        readonly waitingDriver: string;
+        readonly searchLabel: string;
         readonly searchPlaceholder: string;
-        readonly filterAll: string;
-        readonly filterPending: string;
-        readonly filterPreparing: string;
-        readonly filterReady: string;
-        readonly filterOnTheWay: string;
-        readonly filterDelivery: string;
-        readonly filterTakeaway: string;
-        readonly colCode: string;
-        readonly colCustomer: string;
-        readonly colType: string;
-        readonly colStatus: string;
-        readonly colElapsedCreated: string;
-        readonly colElapsedStatus: string;
-        readonly colDriver: string;
-        readonly colTotal: string;
-        readonly colActions: string;
-        readonly viewOrder: string;
-        readonly noSearchResults: string;
+        readonly clearSearch: string;
+        readonly empty: string;
+        readonly emptyHint: string;
+        readonly noResults: string;
+        readonly clearFilters: string;
+        readonly shown: string;
+        readonly hasNote: string;
+        readonly noDriver: string;
+        readonly view: string;
       };
       readonly drawer: {
-        readonly title: string;
         readonly close: string;
-        readonly orderCode: string;
-        readonly customerName: string;
-        readonly customerPhone: string;
-        readonly orderType: string;
+        readonly order: string;
         readonly status: string;
+        readonly lastStatus: string;
+        readonly statusSince: string;
         readonly createdAt: string;
+        readonly customer: string;
+        readonly name: string;
+        readonly customerPhone: string;
         readonly address: string;
         readonly deliveryArea: string;
         readonly customerNote: string;
-        readonly noNote: string;
         readonly itemsTitle: string;
-        readonly qty: string;
         readonly subtotal: string;
         readonly deliveryFee: string;
         readonly total: string;
-        readonly paymentMethod: string;
-        readonly paymentStatus: string;
-        readonly cashOnDelivery: string;
-        readonly cashTakeaway: string;
+        readonly payment: string;
+        readonly cash: string;
         readonly paid: string;
-        readonly pendingPayment: string;
-        readonly driverInfo: string;
+        readonly unpaid: string;
+        readonly driver: string;
         readonly driverNotAssigned: string;
         readonly assignedAt: string;
+        readonly driverAssigned: string;
         readonly historyTitle: string;
         readonly noHistory: string;
+        readonly gone: string;
+        readonly notLive: string;
+        readonly roles: {
+          readonly Kitchen: string;
+          readonly Cashier: string;
+          readonly Driver: string;
+          readonly Manager: string;
+          readonly Admin: string;
+          readonly Customer: string;
+        };
       };
       readonly errors: {
         readonly loadFailed: string;
+        readonly refreshFailed: string;
         readonly retry: string;
       };
       readonly time: {
-        readonly justNow: string;
-        readonly minutesAgo: string;
-        readonly hoursAgo: string;
-        readonly inStateForMinutes: string;
-        readonly inStateForHours: string;
+        readonly now: string;
+        readonly ago: string;
+        readonly two: string;
       };
     };
     readonly restaurantControl: {
@@ -1695,92 +1705,102 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
         confirmPauseNo: 'لا، استمر في الاستقبال',
       },
       operations: {
-        title: 'مركز قيادة العمليات',
-        subtitle: 'المتابعة المباشرة والتدخل الفوري لطلبات المطعم',
-        refresh: 'تحديث البيانات',
-        realtimeConnected: 'متصل بالتحديثات المباشرة',
-        realtimeReconnecting: 'جارٍ إعادة الاتصال...',
-        realtimeDisconnected: 'غير متصل',
+        refresh: 'تحديث',
+        refreshing: 'جاري التحديث…',
+        refreshed: 'تم التحديث.',
         lastUpdated: 'آخر تحديث',
-        summary: {
-          activeOrders: 'الطلبات النشطة',
-          pending: 'بانتظار التأكيد',
-          confirmed: 'تم التأكيد',
-          preparing: 'قيد التحضير',
-          ready: 'جاهز للتسليم',
-          onTheWay: 'في الطريق',
-          waitingDriver: 'توصيل بانتظار سائق',
+        live: {
+          connected: 'تحديث تلقائي',
+          connecting: 'جاري الاتصال…',
+          reconnecting: 'انقطع الاتصال. قد لا تظهر الطلبات الجديدة. نحاول مرة أخرى…',
+          disconnected: 'التحديث التلقائي متوقف. اضغط «تحديث» لترى الطلبات الجديدة.',
+        },
+        statuses: {
+          Pending: 'جديد',
+          Confirmed: 'مؤكد',
+          Preparing: 'قيد التحضير',
+          Ready: 'جاهز',
+          OnTheWay: 'في الطريق',
+          Delivered: 'تم التسليم',
+        },
+        types: {
+          Takeaway: 'استلام',
+          Delivery: 'توصيل',
         },
         attention: {
-          title: 'طلبات تحتاج تدخلاً فوريًا',
-          noAttention: 'لا توجد طلبات تحتاج تدخل الآن',
-          unassignedDelivery: 'طلب جاهز للتوصيل بانتظار تعيين سائق',
-          unacknowledgedPending: 'طلب جديد بانتظار التأكيد من المطبخ',
-          inspectAction: 'معاينة الطلب',
+          title: 'يحتاج انتباهك',
+          noAttention: 'لا شيء يحتاج انتباهك الآن.',
+          unassignedDelivery: 'جاهز للتوصيل ولا يوجد سائق',
+          unacknowledgedPending: 'طلب جديد لم يؤكده المطبخ بعد',
+          showAll: 'عرض الكل',
+          showLess: 'عرض أقل',
         },
-        activeQueue: {
-          title: 'تدفق الطلبات النشطة',
-          emptyActive: 'لا توجد طلبات نشطة حاليًا',
-          searchPlaceholder: 'بحث برقم الطلب أو الاسم أو العنوان…',
-          filterAll: 'الكل',
-          filterPending: 'بانتظار التأكيد',
-          filterPreparing: 'قيد التحضير',
-          filterReady: 'جاهز',
-          filterOnTheWay: 'في الطريق',
-          filterDelivery: 'توصيل',
-          filterTakeaway: 'استلام',
-          colCode: 'رقم الطلب',
-          colCustomer: 'العميل',
-          colType: 'نوع الطلب',
-          colStatus: 'الحالة',
-          colElapsedCreated: 'منذ الإنشاء',
-          colElapsedStatus: 'في الحالة الحالية',
-          colDriver: 'السائق',
-          colTotal: 'الإجمالي',
-          colActions: 'الإجراءات',
-          viewOrder: 'معاينة',
-          noSearchResults: 'لا توجد طلبات مطابقة للبحث',
+        orders: {
+          title: 'الطلبات الحالية',
+          statusFilter: 'حالة الطلب',
+          typeFilter: 'نوع الطلب',
+          all: 'الكل',
+          allTypes: 'كل الأنواع',
+          waitingDriver: 'جاهز بدون سائق',
+          searchLabel: 'ابحث عن طلب',
+          searchPlaceholder: 'الرقم أو الاسم أو الهاتف',
+          clearSearch: 'مسح البحث',
+          empty: 'لا توجد طلبات حالية.',
+          emptyHint: 'ستظهر الطلبات الجديدة هنا.',
+          noResults: 'لا توجد طلبات بهذا البحث أو الاختيار.',
+          clearFilters: 'عرض كل الطلبات',
+          shown: 'المعروض {shown} من {total}',
+          hasNote: 'ملاحظة',
+          noDriver: 'لا يوجد سائق',
+          view: 'عرض الطلب',
         },
         drawer: {
-          title: 'تفاصيل الطلب التشغيلية',
           close: 'إغلاق',
-          orderCode: 'رمز الطلب',
-          customerName: 'اسم العميل',
-          customerPhone: 'رقم الهاتف',
-          orderType: 'نوع الاستلام',
-          status: 'الحالة التشغيلية',
+          order: 'طلب',
+          status: 'الحالة',
+          lastStatus: 'آخر حالة',
+          statusSince: 'في هذه الحالة',
           createdAt: 'وقت الطلب',
-          address: 'عنوان التوصيل',
-          deliveryArea: 'منطقة التوصيل',
+          customer: 'العميل',
+          name: 'الاسم',
+          customerPhone: 'الهاتف',
+          address: 'العنوان',
+          deliveryArea: 'المنطقة',
           customerNote: 'ملاحظة العميل',
-          noNote: 'لا توجد ملاحظات',
-          itemsTitle: 'أصناف الطلب',
-          qty: 'الكمية',
-          subtotal: 'المجموع الفرعي',
+          itemsTitle: 'الأصناف',
+          subtotal: 'سعر الأصناف',
           deliveryFee: 'رسوم التوصيل',
-          total: 'الإجمالي النهائي',
-          paymentMethod: 'طريقة الدفع',
-          paymentStatus: 'حالة الدفع',
-          cashOnDelivery: 'نقدًا عند الاستلام',
-          cashTakeaway: 'نقدًا عند الاستلام من المطعم',
+          total: 'الإجمالي',
+          payment: 'الدفع',
+          cash: 'نقدًا',
           paid: 'تم الدفع',
-          pendingPayment: 'بانتظار الدفع',
-          driverInfo: 'بيانات السائق',
-          driverNotAssigned: 'لم يتم تعيين سائق بعد',
-          assignedAt: 'تم التعيين في',
-          historyTitle: 'سجل التغييرات التشغيلية',
-          noHistory: 'لا يوجد سجل سابق',
+          unpaid: 'لم يُدفع بعد',
+          driver: 'السائق',
+          driverNotAssigned: 'لا يوجد سائق بعد',
+          assignedAt: 'وقت التعيين',
+          driverAssigned: 'تم تعيين السائق',
+          historyTitle: 'خطوات الطلب',
+          noHistory: 'لا توجد خطوات بعد.',
+          gone: 'انتهى هذا الطلب أو لم يعد ضمن الطلبات الحالية. آخر معلومات عنه: {time}.',
+          notLive: 'التحديث التلقائي متوقف الآن. قد تكون هذه المعلومات قديمة.',
+          roles: {
+            Kitchen: 'المطبخ',
+            Cashier: 'الكاشير',
+            Driver: 'السائق',
+            Manager: 'المدير',
+            Admin: 'مدير النظام',
+            Customer: 'العميل',
+          },
         },
         errors: {
-          loadFailed: 'تعذر تحديث العمليات. حاول مرة أخرى.',
-          retry: 'إعادة المحاولة',
+          loadFailed: 'تعذر تحميل الطلبات. تأكد من الإنترنت، ثم حاول مرة أخرى.',
+          refreshFailed: 'تعذر التحديث. قد تكون هذه المعلومات قديمة. آخر تحديث: {time}.',
+          retry: 'حاول مرة أخرى',
         },
         time: {
-          justNow: 'الآن',
-          minutesAgo: 'منذ {m} دقيقة',
-          hoursAgo: 'منذ {h} ساعة',
-          inStateForMinutes: 'في الحالة الحالية منذ {m} د',
-          inStateForHours: 'في الحالة الحالية منذ {h} س',
+          now: 'الآن',
+          ago: 'منذ {time}',
+          two: '{first} و{second}',
         },
       },
       restaurantControl: {
@@ -2895,92 +2915,102 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
         confirmPauseNo: 'No, keep accepting',
       },
       operations: {
-        title: 'Operations Command Center',
-        subtitle: 'Live operational monitoring and order intervention',
-        refresh: 'Refresh Data',
-        realtimeConnected: 'Connected to live updates',
-        realtimeReconnecting: 'Reconnecting...',
-        realtimeDisconnected: 'Disconnected',
+        refresh: 'Refresh',
+        refreshing: 'Updating…',
+        refreshed: 'Updated.',
         lastUpdated: 'Last updated',
-        summary: {
-          activeOrders: 'Active Orders',
-          pending: 'Pending',
-          confirmed: 'Confirmed',
-          preparing: 'Preparing',
-          ready: 'Ready',
-          onTheWay: 'On The Way',
-          waitingDriver: 'Waiting for Driver',
+        live: {
+          connected: 'Updates automatically',
+          connecting: 'Connecting…',
+          reconnecting: 'Connection lost. New orders may not appear. Trying again…',
+          disconnected: 'Automatic updates are off. Press “Refresh” to see new orders.',
+        },
+        statuses: {
+          Pending: 'New',
+          Confirmed: 'Confirmed',
+          Preparing: 'Preparing',
+          Ready: 'Ready',
+          OnTheWay: 'On the way',
+          Delivered: 'Delivered',
+        },
+        types: {
+          Takeaway: 'Pickup',
+          Delivery: 'Delivery',
         },
         attention: {
-          title: 'Needs Attention',
-          noAttention: 'No orders need attention right now',
-          unassignedDelivery: 'Ready delivery order waiting for driver assignment',
-          unacknowledgedPending: 'New order waiting for kitchen confirmation',
-          inspectAction: 'Inspect Order',
+          title: 'Needs your attention',
+          noAttention: 'Nothing needs your attention now.',
+          unassignedDelivery: 'Ready for delivery, no driver yet',
+          unacknowledgedPending: 'New order, the kitchen has not confirmed it yet',
+          showAll: 'Show all',
+          showLess: 'Show less',
         },
-        activeQueue: {
-          title: 'Active Order Flow',
-          emptyActive: 'No active orders right now',
-          searchPlaceholder: 'Search by order code, name, or address…',
-          filterAll: 'All Active',
-          filterPending: 'Pending',
-          filterPreparing: 'Preparing',
-          filterReady: 'Ready',
-          filterOnTheWay: 'On The Way',
-          filterDelivery: 'Delivery',
-          filterTakeaway: 'Pickup',
-          colCode: 'Order Code',
-          colCustomer: 'Customer',
-          colType: 'Type',
-          colStatus: 'Status',
-          colElapsedCreated: 'Created',
-          colElapsedStatus: 'In State',
-          colDriver: 'Driver',
-          colTotal: 'Total',
-          colActions: 'Actions',
-          viewOrder: 'View',
-          noSearchResults: 'No matching orders found',
+        orders: {
+          title: 'Active orders',
+          statusFilter: 'Order status',
+          typeFilter: 'Order type',
+          all: 'All',
+          allTypes: 'All types',
+          waitingDriver: 'Ready, no driver',
+          searchLabel: 'Find an order',
+          searchPlaceholder: 'Number, name, or phone',
+          clearSearch: 'Clear search',
+          empty: 'No active orders.',
+          emptyHint: 'New orders will appear here.',
+          noResults: 'No orders match this search or choice.',
+          clearFilters: 'Show all orders',
+          shown: 'Showing {shown} of {total}',
+          hasNote: 'Note',
+          noDriver: 'No driver',
+          view: 'View order',
         },
         drawer: {
-          title: 'Operational Order Details',
           close: 'Close',
-          orderCode: 'Public Code',
-          customerName: 'Customer Name',
-          customerPhone: 'Phone Number',
-          orderType: 'Fulfillment',
-          status: 'Operational Status',
-          createdAt: 'Placed At',
-          address: 'Delivery Address',
-          deliveryArea: 'Delivery Area',
-          customerNote: 'Customer Note',
-          noNote: 'No customer note',
-          itemsTitle: 'Order Items',
-          qty: 'Qty',
-          subtotal: 'Subtotal',
-          deliveryFee: 'Delivery Fee',
-          total: 'Grand Total',
-          paymentMethod: 'Payment Method',
-          paymentStatus: 'Payment Status',
-          cashOnDelivery: 'Cash on Delivery',
-          cashTakeaway: 'Cash at Pickup',
+          order: 'Order',
+          status: 'Status',
+          lastStatus: 'Last status',
+          statusSince: 'In this status',
+          createdAt: 'Ordered',
+          customer: 'Customer',
+          name: 'Name',
+          customerPhone: 'Phone',
+          address: 'Address',
+          deliveryArea: 'Area',
+          customerNote: 'Customer note',
+          itemsTitle: 'Items',
+          subtotal: 'Items price',
+          deliveryFee: 'Delivery fee',
+          total: 'Total',
+          payment: 'Payment',
+          cash: 'Cash',
           paid: 'Paid',
-          pendingPayment: 'Pending Payment',
-          driverInfo: 'Driver Information',
-          driverNotAssigned: 'No driver assigned yet',
-          assignedAt: 'Assigned at',
-          historyTitle: 'Status History Timeline',
-          noHistory: 'No history records',
+          unpaid: 'Not paid yet',
+          driver: 'Driver',
+          driverNotAssigned: 'No driver yet',
+          assignedAt: 'Assigned',
+          driverAssigned: 'Driver assigned',
+          historyTitle: 'Order steps',
+          noHistory: 'No steps yet.',
+          gone: 'This order is finished or no longer active. Last information: {time}.',
+          notLive: 'Automatic updates are off right now. This information may be old.',
+          roles: {
+            Kitchen: 'Kitchen',
+            Cashier: 'Cashier',
+            Driver: 'Driver',
+            Manager: 'Manager',
+            Admin: 'Admin',
+            Customer: 'Customer',
+          },
         },
         errors: {
-          loadFailed: 'Failed to load operations. Please try again.',
-          retry: 'Retry',
+          loadFailed: 'Could not load the orders. Check your internet, then try again.',
+          refreshFailed: 'Could not update. This information may be old. Last updated: {time}.',
+          retry: 'Try again',
         },
         time: {
-          justNow: 'Just now',
-          minutesAgo: '{m} min ago',
-          hoursAgo: '{h} hr ago',
-          inStateForMinutes: 'In state for {m}m',
-          inStateForHours: 'In state for {h}h',
+          now: 'Just now',
+          ago: '{time} ago',
+          two: '{first} {second}',
         },
       },
       restaurantControl: {

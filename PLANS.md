@@ -288,8 +288,8 @@ Rules for every task:
 | Q02 | `SECURITY-ASSESSMENT.md`: framework, threat model, and P0/P1/P2 checklist (runs in parallel with Q01; no assessment or fixes yet) | Complete — 2026-12-26, commit `086cbf0` |
 | Q16a | Pulled forward from Q16 by the owner: library security updates only, right after Q01 and Q02, in its own commit, so backend tests and CI can prove later tasks | Complete — 2026-12-26, commit `bbb4a73`: CI green, 192 backend and 354 frontend tests pass, 0 known vulnerable packages |
 | Q03 | Redesign: sign-in (light instead of dark) and Home | Complete — 2026-12-27: 398 frontend tests pass, 0 fail; independent QA passed after two fix rounds |
-| Q04 | Redesign: Operations | In progress |
-| Q05 | Redesign: Menu | Planned |
+| Q04 | Redesign: Operations | Complete — 2026-12-28: 461 frontend tests pass, 0 fail; independent QA passed after one fix round |
+| Q05 | Redesign: Menu | In progress |
 | Q06 | Redesign: Employees | Planned |
 | Q07 | Redesign: Reports | Planned |
 | Q08 | Redesign: Settings | Planned |
@@ -315,6 +315,9 @@ Notes and assumptions:
 - Q03 decisions: every pause is confirmed once; pause messages can be written only while pausing or paused, because the server keeps them only then; the setup prompt stays above the order status until the identity is configured.
 - Owner instruction (2026-12-27): continue through the approved plan without waiting between tasks. Small reversible choices are made and recorded here; money, deployment, keys, deletion, and software installation stay with the owner.
 - For Q17, from the Q16a review: the Alpine runtime images use globalization-invariant mode, which the SQL Server client does not support, so the container deployment must be corrected and tested before it is offered. The hosting server also needs ASP.NET Core 10.0.16 or later, because the published app uses the shared runtime of the server.
+- Q04 decisions: an expired session on Operations returns to sign-in like the other pages; status counts stay totals while the pickup or delivery filter is on. Known and left unchanged: search does not match Arabic digits, and "time in this status" restarts when a driver is assigned, because the server adds a history row.
+- To check later: the kitchen live connection does not retry when its very first attempt fails; the cashier and driver ones were not checked.
+- For Q11, from the Q04 review: when a session expires while the Operations live connection is dropped, automatic reconnect keeps trying and the page keeps saying so until Refresh is pressed.
 - Owner decision (2026-12-26): employee management is Admin only. Q14 corrects the server policy with failing negative tests first, and the management navigation follows the same rule. This replaces the Manager role matrix recorded in the 2026-08-20 employee slice.
 - Owner decision (2026-12-26): the eight P0 items above are assessed right after Q14 and before Q15.
 

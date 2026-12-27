@@ -1,0 +1,231 @@
+<dialog #dialog class="drawer" aria-labelledby="order-details-title" (close)="reportClosed()">
+  @let text = copy().management.operations;
+  @let details = order();
+
+  <div class="drawer__body">
+    <header class="drawer__header">
+      <h2 id="order-details-title" class="drawer__title">
+        {{ text.drawer.order }} <bdi dir="ltr">{{ details.publicCode }}</bdi>
+      </h2>
+      <button type="button" class="drawer__close" autofocus (click)="close()">
+        <app-management-icon name="close" />
+        <span>{{ text.drawer.close }}</span>
+      </button>
+    </header>
+
+    <div class="drawer__warning-area" role="status">
+      @if (warning(); as message) {
+        <div class="drawer__warning">
+          <app-management-icon name="warning" />
+          <p>{{ message }}</p>
+        </div>
+      }
+    </div>
+
+    <dl class="facts">
+      <div class="facts__row">
+        <dt>{{ gone() ? text.drawer.lastStatus : text.drawer.status }}</dt>
+        <dd>
+          <span role="status" class="facts__status">
+            <app-management-icon [name]="statusIcons[details.status]" />
+            {{ text.statuses[details.status] }}
+          </span>
+        </dd>
+      </div>
+      <div class="facts__row">
+        <dt>{{ text.drawer.statusSince }}</dt>
+        <dd>
+          @if (!gone()) {
+            <span>{{ elapsed(details.currentStatusSinceUtc) }}</span>
+          }
+          <time class="facts__exact" [attr.datetime]="details.currentStatusSinceUtc">{{
+            exact(details.currentStatusSinceUtc)
+          }}</time>
+        </dd>
+      </div>
+      <div class="facts__row">
+        <dt>{{ text.drawer.createdAt }}</dt>
+        <dd>
+          @if (!gone()) {
+            <span>{{ elapsed(details.createdAtUtc) }}</span>
+          }
+          <time class="facts__exact" [attr.datetime]="details.createdAtUtc">{{
+            exact(details.createdAtUtc)
+          }}</time>
+        </dd>
+      </div>
+      <div class="facts__row">
+        <dt>{{ text.orders.typeFilter }}</dt>
+        <dd>
+          <app-management-icon [name]="typeIcons[details.orderType]" />
+          {{ text.types[details.orderType] }}
+        </dd>
+      </div>
+    </dl>
+
+    @if (details.customerNote) {
+      <section class="drawer__note">
+        <h3 class="drawer__section-title">
+          <app-management-icon name="note" />
+          {{ text.drawer.customerNote }}
+        </h3>
+        <p>{{ details.customerNote }}</p>
+      </section>
+    }
+
+    <section class="drawer__section">
+      <h3 class="drawer__section-title">{{ text.drawer.customer }}</h3>
+      <dl class="facts">
+        <div class="facts__row">
+          <dt>{{ text.drawer.name }}</dt>
+          <dd>
+            <span
+              ><bdi>{{ details.customerName }}</bdi></span
+            >
+          </dd>
+        </div>
+        <div class="facts__row">
+          <dt>{{ text.drawer.customerPhone }}</dt>
+          <dd>
+            <a class="drawer__phone" [href]="'tel:' + details.customerPhone">
+              <app-management-icon name="phone" />
+              <bdi dir="ltr">{{ details.customerPhone }}</bdi>
+            </a>
+          </dd>
+        </div>
+        @if (details.orderType === 'Delivery') {
+          @if (areaName()) {
+            <div class="facts__row">
+              <dt>{{ text.drawer.deliveryArea }}</dt>
+              <dd>
+                <span
+                  ><bdi>{{ areaName() }}</bdi></span
+                >
+              </dd>
+            </div>
+          }
+          @if (details.address) {
+            <div class="facts__row">
+              <dt>{{ text.drawer.address }}</dt>
+              <dd>
+                <span
+                  ><bdi>{{ details.address }}</bdi></span
+                >
+              </dd>
+            </div>
+          }
+        }
+      </dl>
+    </section>
+
+    <section class="drawer__section">
+      <h3 class="drawer__section-title">{{ text.drawer.itemsTitle }}</h3>
+      <ul class="items">
+        @for (item of details.items; track $index) {
+          <li class="items__row">
+            <span class="items__quantity">{{ count(item.quantity) }} ×</span>
+            <bdi>{{ itemName(item) }}</bdi>
+          </li>
+        }
+      </ul>
+      <dl class="facts facts--money">
+        <div class="facts__row">
+          <dt>{{ text.drawer.subtotal }}</dt>
+          <dd>{{ money(details.subtotal) }}</dd>
+        </div>
+        @if (details.orderType === 'Delivery') {
+          <div class="facts__row">
+            <dt>{{ text.drawer.deliveryFee }}</dt>
+            <dd>{{ money(details.deliveryFee) }}</dd>
+          </div>
+        }
+        <div class="facts__row facts__row--total">
+          <dt>{{ text.drawer.total }}</dt>
+          <dd>{{ money(details.total) }}</dd>
+        </div>
+        <div class="facts__row">
+          <dt>{{ text.drawer.payment }}</dt>
+          <dd>
+            <span>{{ text.drawer.cash }}</span>
+            <span class="facts__status">
+              @if (details.paymentStatus === 'Paid') {
+                <app-management-icon name="check" />
+                {{ text.drawer.paid }}
+              } @else {
+                <app-management-icon name="clock" />
+                {{ text.drawer.unpaid }}
+              }
+            </span>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    @if (details.orderType === 'Delivery') {
+      <section class="drawer__section">
+        <h3 class="drawer__section-title">{{ text.drawer.driver }}</h3>
+        @if (details.driverId) {
+          <dl class="facts">
+            <div class="facts__row">
+              <dt>{{ text.drawer.name }}</dt>
+              <dd>
+                <span
+                  ><bdi>{{ details.driverName }}</bdi></span
+                >
+              </dd>
+            </div>
+            @if (details.driverAssignedAtUtc; as assignedAt) {
+              <div class="facts__row">
+                <dt>{{ text.drawer.assignedAt }}</dt>
+                <dd>
+                  <time [attr.datetime]="assignedAt">{{ exact(assignedAt) }}</time>
+                </dd>
+              </div>
+            }
+          </dl>
+        } @else {
+          <p class="drawer__no-driver" [class.is-problem]="details.status === 'Ready'">
+            @if (details.status === 'Ready') {
+              <app-management-icon name="warning" />
+            }
+            {{ text.drawer.driverNotAssigned }}
+          </p>
+        }
+      </section>
+    }
+
+    <section class="drawer__section">
+      <h3 class="drawer__section-title">{{ text.drawer.historyTitle }}</h3>
+      @if (details.statusHistory.length === 0) {
+        <p>{{ text.drawer.noHistory }}</p>
+      } @else {
+        <ol class="history">
+          @for (entry of details.statusHistory; track $index) {
+            @let driver = assignedDriver(entry);
+            <li class="history__step">
+              <app-management-icon [name]="driver ? 'employees' : statusIcons[entry.newStatus]" />
+              <div>
+                <p class="history__name">
+                  @if (driver) {
+                    {{ text.drawer.driverAssigned }}: <bdi>{{ driver }}</bdi>
+                  } @else {
+                    {{ text.statuses[entry.newStatus] }}
+                  }
+                </p>
+                <p class="history__when">
+                  <time [attr.datetime]="entry.changedAtUtc">{{ exact(entry.changedAtUtc) }}</time>
+                  @if (entry.actorRole; as role) {
+                    <span>{{ roleName(role) }}</span>
+                  }
+                </p>
+                @if (entry.notes && !driver) {
+                  <p dir="auto">{{ entry.notes }}</p>
+                }
+              </div>
+            </li>
+          }
+        </ol>
+      }
+    </section>
+  </div>
+</dialog>

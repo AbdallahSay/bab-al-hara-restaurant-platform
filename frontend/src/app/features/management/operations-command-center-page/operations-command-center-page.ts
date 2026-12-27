@@ -1,337 +1,453 @@
-import { CommonModule } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
-  HostListener,
+  ElementRef,
   inject,
   OnInit,
   signal,
+  viewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { Subject, takeUntil } from 'rxjs';
-import { debounceTime } from 'rxjs/operators';
+import { HttpErrorResponse } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import { debounceTime, merge } from 'rxjs';
 
+import { formatMoney } from '../../../core/i18n/formatters';
 import { LanguageService } from '../../../core/i18n/language.service';
+import { injectFocusRecovery, injectRetryFocus } from '../focus-recovery';
+import { formatCount } from '../format-count';
 import { ManagementApiService } from '../management-api.service';
+import { ManagementIcon, ManagementIconName } from '../management-icon/management-icon';
+import { OperationsActiveOrderDto, OperationsCommandCenterResponse } from '../management.models';
 import {
-  OperationsActiveOrderDto,
-  OperationsAttentionItemDto,
-  OperationsCommandCenterResponse,
-  OperationsSummaryDto,
-} from '../management.models';
-import { ManagementIcon } from '../management-icon/management-icon';
-import { OperationsRealtimeService } from '../operations-realtime.service';
+  OperationsRealtimeService,
+  OperationsRealtimeStatus,
+} from '../operations-realtime.service';
+import {
+  fill,
+  formatElapsed,
+  formatExactTime,
+  OrderStatus,
+  OrderType,
+  REPEAT_PRESS_MS,
+  STATUS_ICONS,
+  TYPE_ICONS,
+  waitsForDriver,
+} from './operations-order';
+import { OrderDetailsDrawer } from './order-details-drawer/order-details-drawer';
 
-export type StatusFilter =
-  'ALL' | 'Pending' | 'Confirmed' | 'Preparing' | 'Ready' | 'OnTheWay' | 'WAITING_DRIVER';
-export type FulfillmentFilter = 'ALL' | 'Takeaway' | 'Delivery';
+export type StatusFilter = 'ALL' | Exclude<OrderStatus, 'Delivered'> | 'WAITING_DRIVER';
+export type FulfillmentFilter = 'ALL' | OrderType;
 
+interface StatusChoice {
+  readonly value: StatusFilter;
+  readonly icon: ManagementIconName;
+  readonly label: string;
+  readonly count: number;
+}
+
+const LIVE_ICONS: Record<OperationsRealtimeStatus, ManagementIconName> = {
+  connected: 'accepting',
+  connecting: 'clock',
+  reconnecting: 'warning',
+  disconnected: 'warning',
+};
+
+/** With more orders than this, the rest wait behind "Show all". */
+const ATTENTION_PREVIEW = 4;
+
+/** Up to this many new codes are read out; more than that only as a number. */
+const ANNOUNCED_CODES = 3;
+
+const TICK_MS = 60_000;
+const REFRESH_DEBOUNCE_MS = 300;
+
+/** Live, read-only view of the active orders for a Manager or Admin. */
 @Component({
   selector: 'app-operations-command-center-page',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ManagementIcon],
+  imports: [ManagementIcon, OrderDetailsDrawer],
   templateUrl: './operations-command-center-page.html',
-  styleUrls: ['./operations-command-center-page.scss'],
+  styleUrl: './operations-command-center-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OperationsCommandCenterPage implements OnInit {
-  private readonly managementApi = inject(ManagementApiService);
+  private readonly api = inject(ManagementApiService);
   private readonly realtime = inject(OperationsRealtimeService);
-  private readonly languageService = inject(LanguageService);
+  private readonly language = inject(LanguageService);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  readonly language = this.languageService;
-  readonly copy = this.languageService.copy;
-  readonly realtimeStatus = this.realtime.status;
+  readonly copy = this.language.copy;
+  protected readonly realtimeStatus = this.realtime.status;
+  protected readonly liveIcons = LIVE_ICONS;
+  protected readonly statusIcons = STATUS_ICONS;
+  protected readonly typeIcons = TYPE_ICONS;
+  protected readonly waitsForDriver = waitsForDriver;
+  protected readonly attentionPreview = ATTENTION_PREVIEW;
 
-  // Data state
-  readonly loading = signal(true);
-  readonly refreshing = signal(false);
-  readonly error = signal<string | null>(null);
-  readonly lastUpdated = signal<Date | null>(null);
+  private readonly snapshot = signal<OperationsCommandCenterResponse | null>(null);
+  protected readonly lastUpdated = signal<Date | null>(null);
+  protected readonly loadFailed = signal(false);
+  /** A refresh that the person asked for; automatic ones stay silent. */
+  protected readonly refreshing = signal(false);
+  protected readonly now = signal(Date.now());
 
-  readonly summary = signal<OperationsSummaryDto>({
-    activeOrders: 0,
-    pending: 0,
-    confirmed: 0,
-    preparing: 0,
-    ready: 0,
-    onTheWay: 0,
-    deliveryWaitingForDriver: 0,
+  protected readonly loading = computed(() => !this.snapshot() && !this.loadFailed());
+  protected readonly activeOrders = computed(() => this.snapshot()?.activeOrders ?? []);
+  protected readonly attentionItems = computed(() => this.snapshot()?.attentionItems ?? []);
+
+  protected readonly showAllAttention = signal(false);
+  protected readonly shownAttention = computed(() =>
+    this.showAllAttention()
+      ? this.attentionItems()
+      : this.attentionItems().slice(0, ATTENTION_PREVIEW),
+  );
+
+  protected readonly statusFilter = signal<StatusFilter>('ALL');
+  protected readonly fulfillmentFilter = signal<FulfillmentFilter>('ALL');
+  protected readonly searchQuery = signal('');
+  protected readonly filtered = computed(
+    () =>
+      this.statusFilter() !== 'ALL' ||
+      this.fulfillmentFilter() !== 'ALL' ||
+      this.searchQuery().trim() !== '',
+  );
+
+  protected readonly statusChoices = computed<readonly StatusChoice[]>(() => {
+    const { statuses, orders } = this.copy().management.operations;
+    const summary = this.snapshot()?.summary;
+    const status = (value: Exclude<OrderStatus, 'Delivered'>, count = 0): StatusChoice => ({
+      value,
+      icon: STATUS_ICONS[value],
+      label: statuses[value],
+      count,
+    });
+    return [
+      { value: 'ALL', icon: 'orders', label: orders.all, count: summary?.activeOrders ?? 0 },
+      status('Pending', summary?.pending),
+      status('Confirmed', summary?.confirmed),
+      status('Preparing', summary?.preparing),
+      status('Ready', summary?.ready),
+      status('OnTheWay', summary?.onTheWay),
+      {
+        value: 'WAITING_DRIVER',
+        icon: 'warning',
+        label: orders.waitingDriver,
+        count: summary?.deliveryWaitingForDriver ?? 0,
+      },
+    ];
   });
-  readonly attentionItems = signal<readonly OperationsAttentionItemDto[]>([]);
-  readonly activeOrders = signal<readonly OperationsActiveOrderDto[]>([]);
 
-  // Filtering & search
-  readonly statusFilter = signal<StatusFilter>('ALL');
-  readonly fulfillmentFilter = signal<FulfillmentFilter>('ALL');
-  readonly searchQuery = signal('');
+  protected readonly typeChoices = computed(() => {
+    const { types, orders } = this.copy().management.operations;
+    return [
+      { value: 'ALL', icon: null, label: orders.allTypes },
+      { value: 'Takeaway', icon: TYPE_ICONS.Takeaway, label: types.Takeaway },
+      { value: 'Delivery', icon: TYPE_ICONS.Delivery, label: types.Delivery },
+    ] as const;
+  });
 
-  // Inspection Drawer
-  readonly selectedOrder = signal<OperationsActiveOrderDto | null>(null);
-  readonly isDrawerOpen = computed(() => this.selectedOrder() !== null);
-
-  // Time ticker for local elapsed calculations
-  readonly now = signal<number>(Date.now());
-
-  private readonly refreshTrigger$ = new Subject<void>();
-
-  // Filtered orders computation
-  readonly filteredOrders = computed(() => {
-    const orders = this.activeOrders();
-    const statusF = this.statusFilter();
-    const fulfillF = this.fulfillmentFilter();
+  protected readonly filteredOrders = computed(() => {
+    const status = this.statusFilter();
+    const type = this.fulfillmentFilter();
     const query = this.searchQuery().trim().toLowerCase();
 
-    return orders.filter((order) => {
-      // Status filter
-      if (statusF === 'WAITING_DRIVER') {
-        if (!(order.status === 'Ready' && order.orderType === 'Delivery' && !order.driverId)) {
-          return false;
-        }
-      } else if (statusF !== 'ALL' && order.status !== statusF) {
-        return false;
-      }
-
-      // Fulfillment filter
-      if (fulfillF !== 'ALL' && order.orderType !== fulfillF) {
-        return false;
-      }
-
-      // Search query (PublicCode or customer name/phone)
-      if (query.length > 0) {
-        const matchesCode = order.publicCode.toLowerCase().includes(query);
-        const matchesCustomer = order.customerName.toLowerCase().includes(query);
-        const matchesPhone = order.customerPhone.toLowerCase().includes(query);
-        if (!matchesCode && !matchesCustomer && !matchesPhone) {
-          return false;
-        }
-      }
-
-      return true;
-    });
+    return this.activeOrders().filter(
+      (order) =>
+        (status === 'ALL' ||
+          (status === 'WAITING_DRIVER' ? waitsForDriver(order) : order.status === status)) &&
+        (type === 'ALL' || order.orderType === type) &&
+        [order.publicCode, order.customerName, order.customerPhone].some((value) =>
+          value.toLowerCase().includes(query),
+        ),
+    );
   });
 
+  /** Read out when it changes: how many orders match, or that there are none. */
+  protected readonly listState = computed(() => {
+    const { orders } = this.copy().management.operations;
+    const total = this.activeOrders().length;
+    const shown = this.filteredOrders().length;
+    if (!this.snapshot()) {
+      return '';
+    }
+    if (total === 0) {
+      return orders.empty;
+    }
+    if (shown === 0) {
+      return orders.noResults;
+    }
+    return this.filtered()
+      ? fill(orders.shown, { shown: this.count(shown), total: this.count(total) })
+      : '';
+  });
+
+  /** The order in the details, with the time the server last listed it. */
+  protected readonly selected = signal<{ order: OperationsActiveOrderDto; seenAt: Date } | null>(
+    null,
+  );
+  protected readonly selectedGone = computed(() => {
+    const id = this.selected()?.order.orderId;
+    return !this.activeOrders().some((order) => order.orderId === id);
+  });
+
+  /** Read out politely; stays the same, and so silent, when nothing new came. */
+  protected readonly announcement = signal('');
+
+  private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
+  private readonly ordersTitle = viewChild<ElementRef<HTMLElement>>('ordersTitle');
+  private readonly searchField = viewChild<ElementRef<HTMLElement>>('searchField');
+  private readonly retryButton = viewChild<ElementRef<HTMLElement>>('retryButton');
+  private readonly recoverFocus = injectFocusRecovery();
+  private readonly followRetry = injectRetryFocus(
+    this.refreshing,
+    () => (this.retryButton() ?? this.title()).nativeElement,
+  );
+
+  private lastRequest = 0;
+  private lastAnswered = 0;
+  private lastFailed = 0;
+  private refreshRequest = 0;
+  private ignoreOpenUntil = 0;
+  private ignoreClicksUntil = 0;
+
+  /**
+   * The second press of a double press on Close lands on what was behind it:
+   * another order, or Pause orders in the frame.
+   */
+  private readonly ignoreRepeatedClick = (event: Event): void => {
+    if (Date.now() < this.ignoreClicksUntil) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  };
+
   ngOnInit(): void {
-    this.loadOperations(true);
+    this.loadOperations();
 
-    // Debounced refresh trigger
-    this.refreshTrigger$
-      .pipe(debounceTime(300), takeUntil(this.destroy$))
-      .subscribe(() => this.loadOperations(false));
+    void this.realtime.start();
 
-    // Connect realtime
-    this.realtime.start().catch(() => {
-      // Non-blocking fallback to REST
-    });
+    merge(
+      this.realtime.operationsUpdated$,
+      this.realtime.orderCreated$,
+      this.realtime.orderStatusChanged$,
+      this.realtime.driverAssigned$,
+      this.realtime.reconnected$,
+    )
+      .pipe(debounceTime(REFRESH_DEBOUNCE_MS), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.loadOperations());
 
-    // Realtime event subscriptions
-    this.realtime.operationsUpdated$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => this.refreshTrigger$.next());
+    const ticker = setInterval(() => this.now.set(Date.now()), TICK_MS);
 
-    this.realtime.orderCreated$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => this.refreshTrigger$.next());
-
-    this.realtime.orderStatusChanged$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => this.refreshTrigger$.next());
-
-    this.realtime.driverAssigned$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => this.refreshTrigger$.next());
-
-    this.realtime.reconnected$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => this.refreshTrigger$.next());
-
-    // Lightweight 1-minute ticker for display timestamps
-    const timerId = setInterval(() => {
-      this.now.set(Date.now());
-    }, 60_000);
+    this.document.addEventListener('click', this.ignoreRepeatedClick, { capture: true });
 
     this.destroyRef.onDestroy(() => {
-      clearInterval(timerId);
+      this.document.removeEventListener('click', this.ignoreRepeatedClick, { capture: true });
+      clearInterval(ticker);
       void this.realtime.stop();
-      this.destroy$.next();
-      this.destroy$.complete();
     });
   }
 
-  private readonly destroy$ = new Subject<void>();
-
-  loadOperations(isInitial = false): void {
-    if (isInitial) {
-      this.loading.set(true);
-    } else {
-      this.refreshing.set(true);
+  protected refresh(): void {
+    if (this.refreshing()) {
+      return;
     }
-    this.error.set(null);
+    this.refreshing.set(true);
+    this.announcement.set('');
+    if (!this.snapshot()) {
+      this.loadFailed.set(false);
+    }
+    this.loadOperations();
+    this.refreshRequest = this.lastRequest;
+  }
 
-    this.managementApi.getOperationsSnapshot().subscribe({
-      next: (response: OperationsCommandCenterResponse) => {
-        this.summary.set(response.summary);
-        this.attentionItems.set(response.attentionItems);
-        this.activeOrders.set(response.activeOrders);
-        this.lastUpdated.set(new Date());
-        this.loading.set(false);
-        this.refreshing.set(false);
+  protected retry(): void {
+    this.followRetry();
+    this.refresh();
+  }
 
-        // Keep selected order in drawer in sync if open
-        const currentSelected = this.selectedOrder();
-        if (currentSelected) {
-          const updated = response.activeOrders.find((o) => o.orderId === currentSelected.orderId);
-          if (updated) {
-            this.selectedOrder.set(updated);
+  loadOperations(): void {
+    const request = ++this.lastRequest;
+    const askedAt = new Date();
+
+    this.api
+      .getOperationsSnapshot()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          // Answers can arrive out of order; an older one must not win.
+          if (request > this.lastAnswered) {
+            this.lastAnswered = request;
+            // After a newer refresh failed, this answer may already miss something.
+            const outdated = request < this.lastFailed;
+            this.show(response, outdated ? askedAt : new Date());
+            this.loadFailed.set(outdated);
           }
-        }
-      },
-      error: () => {
-        this.error.set(this.copy().management.operations.errors.loadFailed);
-        this.loading.set(false);
-        this.refreshing.set(false);
-      },
-    });
+          this.finishRefresh(request);
+        },
+        error: (error: HttpErrorResponse) => {
+          if (error.status === 401 || error.status === 403) {
+            void this.router.navigate(['/management/sign-in'], {
+              queryParams: { returnUrl: this.router.url },
+            });
+            return;
+          }
+          if (request > this.lastAnswered) {
+            this.lastFailed = Math.max(this.lastFailed, request);
+            this.showFailure();
+          }
+          this.finishRefresh(request);
+        },
+      });
   }
 
-  setStatusFilter(status: StatusFilter): void {
-    this.statusFilter.set(status);
-  }
-
-  setFulfillmentFilter(fulfillment: FulfillmentFilter): void {
-    this.fulfillmentFilter.set(fulfillment);
-  }
-
-  selectOrder(order: OperationsActiveOrderDto): void {
-    this.selectedOrder.set(order);
-  }
-
-  openOrderByCode(publicCode: string): void {
-    const match = this.activeOrders().find((o) => o.publicCode === publicCode);
-    if (match) {
-      this.selectedOrder.set(match);
+  protected openOrder(orderId: string): void {
+    const order = this.activeOrders().find((candidate) => candidate.orderId === orderId);
+    const seenAt = this.lastUpdated();
+    if (order && seenAt && Date.now() >= this.ignoreOpenUntil) {
+      this.selected.set({ order, seenAt });
     }
   }
 
-  closeDrawer(): void {
-    this.selectedOrder.set(null);
-  }
-
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    if (this.isDrawerOpen()) {
-      this.closeDrawer();
-    }
-  }
-
-  // Factual Elapsed Time Formatters
-  formatElapsed(isoString: string): string {
-    if (!isoString) return '';
-    const date = new Date(isoString);
-    const diffMs = Math.max(0, this.now() - date.getTime());
-    const diffMinutes = Math.floor(diffMs / 60_000);
-
-    if (diffMinutes < 1) {
-      return this.copy().management.operations.time.justNow;
-    }
-
-    if (diffMinutes < 60) {
-      return this.copy().management.operations.time.minutesAgo.replace(
-        '{m}',
-        diffMinutes.toString(),
-      );
-    }
-
-    const diffHours = Math.floor(diffMinutes / 60);
-    return this.copy().management.operations.time.hoursAgo.replace('{h}', diffHours.toString());
-  }
-
-  formatInState(isoString: string): string {
-    if (!isoString) return '';
-    const date = new Date(isoString);
-    const diffMs = Math.max(0, this.now() - date.getTime());
-    const diffMinutes = Math.floor(diffMs / 60_000);
-
-    if (diffMinutes < 1) {
-      return this.copy().management.operations.time.justNow;
-    }
-
-    if (diffMinutes < 60) {
-      return this.copy().management.operations.time.inStateForMinutes.replace(
-        '{m}',
-        diffMinutes.toString(),
-      );
-    }
-
-    const diffHours = Math.floor(diffMinutes / 60);
-    return this.copy().management.operations.time.inStateForHours.replace(
-      '{h}',
-      diffHours.toString(),
+  protected closeOrder(): void {
+    this.ignoreClicksUntil = Date.now() + REPEAT_PRESS_MS;
+    const orderId = this.selected()?.order.orderId;
+    this.selected.set(null);
+    this.recoverFocus(
+      () =>
+        this.openButtons().find((button) => button.dataset['order'] === orderId) ??
+        this.ordersTitle()?.nativeElement,
     );
   }
 
-  formatTime(isoString: string): string {
-    if (!isoString) return '';
-    const date = new Date(isoString);
-    return date.toLocaleTimeString(this.language.current() === 'ar' ? 'ar-EG' : 'en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+  protected clearSearch(): void {
+    this.searchQuery.set('');
+    this.searchField()?.nativeElement.focus();
   }
 
-  formatCurrency(amount: number): string {
-    return `${amount.toFixed(2)} ${this.copy().common.currency}`;
+  protected clearFilters(): void {
+    this.statusFilter.set('ALL');
+    this.fulfillmentFilter.set('ALL');
+    this.searchQuery.set('');
+    this.recoverFocus(() => this.ordersTitle()?.nativeElement);
   }
 
-  getStatusBadgeClass(status: string): string {
-    switch (status) {
-      case 'Pending':
-        return 'badge--pending';
-      case 'Confirmed':
-        return 'badge--confirmed';
-      case 'Preparing':
-        return 'badge--preparing';
-      case 'Ready':
-        return 'badge--ready';
-      case 'OnTheWay':
-        return 'badge--ontheway';
-      case 'Delivered':
-        return 'badge--delivered';
-      default:
-        return 'badge--default';
-    }
-  }
-
-  getStatusLabel(status: string): string {
-    switch (status) {
-      case 'Pending':
-        return this.copy().management.operations.summary.pending;
-      case 'Confirmed':
-        return this.copy().management.operations.summary.confirmed;
-      case 'Preparing':
-        return this.copy().management.operations.summary.preparing;
-      case 'Ready':
-        return this.copy().management.operations.summary.ready;
-      case 'OnTheWay':
-        return this.copy().management.operations.summary.onTheWay;
-      case 'Delivered':
-        return this.copy().orderTracking.steps.delivered;
-      default:
-        return status;
-    }
-  }
-
-  getAttentionReasonLabel(reasonCode: string): string {
+  protected attentionReason(reasonCode: string): string {
+    const { attention } = this.copy().management.operations;
     switch (reasonCode) {
       case 'unassigned_ready_delivery':
-        return this.copy().management.operations.attention.unassignedDelivery;
+        return attention.unassignedDelivery;
       case 'unacknowledged_pending':
-        return this.copy().management.operations.attention.unacknowledgedPending;
+        return attention.unacknowledgedPending;
       default:
         return reasonCode;
     }
   }
+
+  protected elapsed(iso: string): string {
+    const time = this.copy().management.operations.time;
+    return formatElapsed(iso, this.now(), this.language.current(), time);
+  }
+
+  protected exact(value: Date): string {
+    return formatExactTime(value, this.now(), this.language.current());
+  }
+
+  protected money(value: number): string {
+    return formatMoney(value, this.language.current());
+  }
+
+  protected count(value: number): string {
+    return formatCount(value, this.language.current());
+  }
+
+  protected fill(text: string, values: Record<string, string>): string {
+    return fill(text, values);
+  }
+
+  private show(response: OperationsCommandCenterResponse, asOf: Date): void {
+    const previous = this.snapshot();
+    this.keepFocusInList();
+
+    this.snapshot.set(response);
+    this.lastUpdated.set(asOf);
+    this.now.set(Date.now());
+
+    // Orders that just moved could put a different one under the finger.
+    const shown = previous ? listedIds(previous) : [];
+    const next = listedIds(response);
+    if (shown.some((id, index) => id !== next[index])) {
+      this.ignoreOpenUntil = Date.now() + REPEAT_PRESS_MS;
+    }
+
+    const openId = this.selected()?.order.orderId;
+    const open = response.activeOrders.find((order) => order.orderId === openId);
+    if (open) {
+      this.selected.set({ order: open, seenAt: asOf });
+    }
+
+    this.announceNewAttention(previous, response);
+  }
+
+  private showFailure(): void {
+    // A new error message is read out by itself; one already there is not.
+    const lastUpdated = this.lastUpdated();
+    if (this.loadFailed() && lastUpdated && this.refreshing()) {
+      const { refreshFailed } = this.copy().management.operations.errors;
+      this.announcement.set(fill(refreshFailed, { time: this.exact(lastUpdated) }));
+    }
+    this.loadFailed.set(true);
+  }
+
+  private finishRefresh(request: number): void {
+    if (!this.refreshing() || request < this.refreshRequest) {
+      return;
+    }
+    this.refreshing.set(false);
+    if (!this.loadFailed()) {
+      const { refreshed } = this.copy().management.operations;
+      this.announcement.update((text) => `${refreshed} ${text}`.trim());
+    }
+  }
+
+  private announceNewAttention(
+    previous: OperationsCommandCenterResponse | null,
+    { attentionItems }: OperationsCommandCenterResponse,
+  ): void {
+    const known = new Set(previous?.attentionItems.map((item) => item.orderId));
+    const added = attentionItems.filter((item) => !known.has(item.orderId));
+    if (added.length === 0) {
+      return;
+    }
+    const names =
+      previous && added.length <= ANNOUNCED_CODES
+        ? added.map((item) => item.publicCode).join(', ')
+        : this.count(attentionItems.length);
+    this.announcement.set(`${this.copy().management.operations.attention.title}: ${names}`);
+  }
+
+  /** When the focused order leaves the list, focus moves to the one in its place. */
+  private keepFocusInList(): void {
+    const index = this.openButtons().findIndex((button) => button.matches(':focus'));
+    if (index === -1) {
+      return;
+    }
+    this.recoverFocus(() => {
+      const buttons = this.openButtons();
+      return buttons[Math.min(index, buttons.length - 1)] ?? this.ordersTitle()?.nativeElement;
+    });
+  }
+
+  private openButtons(): HTMLElement[] {
+    return Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('button[data-order]'));
+  }
+}
+
+function listedIds(response: OperationsCommandCenterResponse): readonly string[] {
+  return [...response.attentionItems, ...response.activeOrders].map((order) => order.orderId);
 }

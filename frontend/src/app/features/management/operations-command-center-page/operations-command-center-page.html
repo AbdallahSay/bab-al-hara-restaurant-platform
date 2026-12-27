@@ -1,808 +1,295 @@
-<div class="ops-main">
-  <!-- Page Title & Live Data Controls -->
-  <div class="ops-title-row">
+@let text = copy().management.operations;
+
+<div class="operations">
+  <header class="top">
     <div>
-      <h1 class="ops-title">{{ copy().management.operations.title }}</h1>
-      <p class="ops-subtitle">{{ copy().management.operations.subtitle }}</p>
+      <h1 #title class="top__title" tabindex="-1">{{ copy().management.shell.operations }}</h1>
+      @if (!loading() && lastUpdated()) {
+        <p class="top__count">
+          {{ text.orders.title }}: <strong>{{ count(activeOrders().length) }}</strong>
+        </p>
+      }
     </div>
 
-    <div class="ops-title-row__live">
-      @if (lastUpdated()) {
-        <div class="last-updated-text">
-          {{ copy().management.operations.lastUpdated }}:
-          {{ lastUpdated() | date: 'mediumTime' }}
-        </div>
-      }
-
-      <div
-        class="realtime-indicator"
-        [ngClass]="'realtime-indicator--' + realtimeStatus()"
-        role="status"
-      >
-        <span class="status-dot" aria-hidden="true"></span>
-        <span class="status-label">
-          @if (realtimeStatus() === 'connected') {
-            {{ copy().management.operations.realtimeConnected }}
-          } @else if (realtimeStatus() === 'reconnecting') {
-            {{ copy().management.operations.realtimeReconnecting }}
-          } @else {
-            {{ copy().management.operations.realtimeDisconnected }}
-          }
-        </span>
-      </div>
-
+    <div class="top__live">
       <button
         type="button"
-        class="refresh-btn"
-        [disabled]="refreshing()"
-        (click)="loadOperations(false)"
+        class="button top__refresh"
+        [attr.aria-disabled]="refreshing()"
+        (click)="refresh()"
       >
-        <app-management-icon
-          name="refresh"
-          class="refresh-icon"
-          [class.is-spinning]="refreshing()"
-        />
-        <span>{{ copy().management.operations.refresh }}</span>
+        <app-management-icon [name]="refreshing() ? 'clock' : 'refresh'" />
+        <span>{{ refreshing() ? text.refreshing : text.refresh }}</span>
       </button>
+      <div class="top__state">
+        <p class="live" role="status" [class.live--problem]="realtimeStatus() !== 'connected'">
+          <app-management-icon [name]="liveIcons[realtimeStatus()]" />
+          <span>{{ text.live[realtimeStatus()] }}</span>
+        </p>
+        @if (lastUpdated(); as updatedAt) {
+          <p class="top__updated">
+            {{ text.lastUpdated }}:
+            <time [attr.datetime]="updatedAt.toISOString()">{{ exact(updatedAt) }}</time>
+          </p>
+        }
+      </div>
     </div>
-  </div>
+  </header>
 
-  <!-- Error State -->
-  @if (error()) {
-    <div class="alert alert--error" role="alert">
-      <p>{{ error() }}</p>
-      <button type="button" class="btn btn-secondary btn-sm" (click)="loadOperations(true)">
-        {{ copy().management.operations.errors.retry }}
-      </button>
-    </div>
-  }
+  <p class="visually-hidden announcement" role="status">{{ announcement() }}</p>
+  <p class="visually-hidden list-state" role="status">{{ listState() }}</p>
 
-  <!-- Loading Skeletons -->
   @if (loading()) {
-    <div class="ops-loading-skeleton" role="status" aria-live="polite">
-      <div class="summary-skeleton-grid">
-        <div class="skeleton-card"></div>
-        <div class="skeleton-card"></div>
-        <div class="skeleton-card"></div>
-        <div class="skeleton-card"></div>
-        <div class="skeleton-card"></div>
-        <div class="skeleton-card"></div>
-      </div>
-      <div class="queue-skeleton"></div>
-    </div>
+    <p class="message" role="status">
+      <app-management-icon name="clock" />
+      <span>{{ copy().common.loading }}…</span>
+    </p>
   } @else {
-    <!-- SECTION 1: Operation Summary Metrics Cards -->
-    <section class="ops-summary-section" aria-label="Operation Summary">
-      <div class="summary-grid">
-        <!-- Active Orders Card -->
-        <button
-          type="button"
-          class="summary-card summary-card--active"
-          [class.is-active]="statusFilter() === 'ALL' && fulfillmentFilter() === 'ALL'"
-          (click)="setStatusFilter('ALL'); setFulfillmentFilter('ALL')"
-        >
-          <div class="summary-card__icon"><app-management-icon name="orders" /></div>
-          <div class="summary-card__content">
-            <span class="summary-card__label">{{
-              copy().management.operations.summary.activeOrders
-            }}</span>
-            <span class="summary-card__value">{{ summary().activeOrders }}</span>
-          </div>
-        </button>
-
-        <!-- Pending Orders Card -->
-        <button
-          type="button"
-          class="summary-card summary-card--pending"
-          [class.is-active]="statusFilter() === 'Pending'"
-          (click)="setStatusFilter('Pending')"
-        >
-          <div class="summary-card__icon"><app-management-icon name="clock" /></div>
-          <div class="summary-card__content">
-            <span class="summary-card__label">{{
-              copy().management.operations.summary.pending
-            }}</span>
-            <span class="summary-card__value">{{ summary().pending }}</span>
-          </div>
-        </button>
-
-        <!-- Preparing Orders Card -->
-        <button
-          type="button"
-          class="summary-card summary-card--preparing"
-          [class.is-active]="statusFilter() === 'Preparing'"
-          (click)="setStatusFilter('Preparing')"
-        >
-          <div class="summary-card__icon"><app-management-icon name="cooking" /></div>
-          <div class="summary-card__content">
-            <span class="summary-card__label">{{
-              copy().management.operations.summary.preparing
-            }}</span>
-            <span class="summary-card__value">{{ summary().preparing }}</span>
-          </div>
-        </button>
-
-        <!-- Ready Orders Card -->
-        <button
-          type="button"
-          class="summary-card summary-card--ready"
-          [class.is-active]="statusFilter() === 'Ready'"
-          (click)="setStatusFilter('Ready')"
-        >
-          <div class="summary-card__icon"><app-management-icon name="accepting" /></div>
-          <div class="summary-card__content">
-            <span class="summary-card__label">{{
-              copy().management.operations.summary.ready
-            }}</span>
-            <span class="summary-card__value">{{ summary().ready }}</span>
-          </div>
-        </button>
-
-        <!-- On The Way Orders Card -->
-        <button
-          type="button"
-          class="summary-card summary-card--ontheway"
-          [class.is-active]="statusFilter() === 'OnTheWay'"
-          (click)="setStatusFilter('OnTheWay')"
-        >
-          <div class="summary-card__icon"><app-management-icon name="delivery" /></div>
-          <div class="summary-card__content">
-            <span class="summary-card__label">{{
-              copy().management.operations.summary.onTheWay
-            }}</span>
-            <span class="summary-card__value">{{ summary().onTheWay }}</span>
-          </div>
-        </button>
-
-        <!-- Delivery Waiting for Driver Card -->
-        <button
-          type="button"
-          class="summary-card summary-card--waiting"
-          [class.is-active]="statusFilter() === 'WAITING_DRIVER'"
-          (click)="setStatusFilter('WAITING_DRIVER')"
-        >
-          <div class="summary-card__icon"><app-management-icon name="warning" /></div>
-          <div class="summary-card__content">
-            <span class="summary-card__label">{{
-              copy().management.operations.summary.waitingDriver
-            }}</span>
-            <span class="summary-card__value">{{ summary().deliveryWaitingForDriver }}</span>
-          </div>
-        </button>
-      </div>
-    </section>
-
-    <!-- SECTION 2: Needs Attention Section -->
-    <section class="ops-attention-section" aria-label="Needs Attention">
-      <div class="section-header">
-        <h2 class="section-title">
-          <span class="section-title__icon"><app-management-icon name="attention" /></span>
-          {{ copy().management.operations.attention.title }}
-          @if (attentionItems().length > 0) {
-            <span class="attention-count-badge">{{ attentionItems().length }}</span>
+    @if (loadFailed()) {
+      <div class="problem" role="alert">
+        <app-management-icon name="warning" />
+        <div>
+          @if (lastUpdated(); as updatedAt) {
+            <p>{{ fill(text.errors.refreshFailed, { time: exact(updatedAt) }) }}</p>
+          } @else {
+            <p>{{ text.errors.loadFailed }}</p>
           }
-        </h2>
+          <button
+            #retryButton
+            type="button"
+            class="button"
+            [attr.aria-disabled]="refreshing()"
+            (click)="retry()"
+          >
+            <app-management-icon [name]="refreshing() ? 'clock' : 'refresh'" />
+            <span>{{ refreshing() ? text.refreshing : text.errors.retry }}</span>
+          </button>
+        </div>
       </div>
+    }
 
+    @if (lastUpdated()) {
       @if (attentionItems().length === 0) {
-        <div class="attention-empty-card">
-          <span class="empty-icon"><app-management-icon name="check" /></span>
-          <p>{{ copy().management.operations.attention.noAttention }}</p>
-        </div>
+        <p class="message">
+          <app-management-icon name="accepting" />
+          <span>{{ text.attention.noAttention }}</span>
+        </p>
       } @else {
-        <div class="attention-grid">
-          @for (item of attentionItems(); track item.orderId) {
-            <div
-              class="attention-card"
-              role="button"
-              tabindex="0"
-              [class.attention-card--unassigned]="item.reasonCode === 'unassigned_ready_delivery'"
-              [class.attention-card--pending]="item.reasonCode === 'unacknowledged_pending'"
-              (click)="openOrderByCode(item.publicCode)"
-              (keydown.enter)="openOrderByCode(item.publicCode)"
-            >
-              <div class="attention-card__header">
-                <span class="attention-card__code">{{ item.publicCode }}</span>
-                <span class="attention-card__type">
-                  @if (item.orderType === 'Delivery') {
-                    <app-management-icon name="delivery" />
-                    {{ copy().management.operations.activeQueue.filterDelivery }}
-                  } @else {
-                    <app-management-icon name="takeaway" />
-                    {{ copy().management.operations.activeQueue.filterTakeaway }}
-                  }
-                </span>
-                <span class="attention-card__time">{{ formatElapsed(item.createdAtUtc) }}</span>
-              </div>
-
-              <div class="attention-card__body">
-                <div class="attention-reason">
-                  <span class="reason-dot"></span>
-                  <span class="reason-text">{{ getAttentionReasonLabel(item.reasonCode) }}</span>
-                </div>
-                <div class="attention-customer">
-                  <span class="customer-name">{{ item.customerName }}</span>
-                  <span class="order-total">{{ formatCurrency(item.total) }}</span>
-                </div>
-              </div>
-
-              <div class="attention-card__footer">
-                <button
-                  type="button"
-                  class="btn btn-secondary btn-xs"
-                  (click)="openOrderByCode(item.publicCode); $event.stopPropagation()"
-                >
-                  {{ copy().management.operations.attention.inspectAction }}
-                  <app-management-icon name="forward" />
-                </button>
-              </div>
-            </div>
-          }
-        </div>
-      }
-    </section>
-
-    <!-- SECTION 3: Active Order Flow -->
-    <section class="ops-queue-section" aria-label="Active Order Flow">
-      <div class="queue-toolbar">
-        <div class="queue-toolbar__left">
-          <h2 class="section-title">
-            {{ copy().management.operations.activeQueue.title }}
-            <span class="queue-count-badge">{{ filteredOrders().length }}</span>
+        <section class="attention" aria-labelledby="attention-title">
+          <h2 id="attention-title" class="attention__title">
+            <app-management-icon name="warning" />
+            {{ text.attention.title }}: {{ count(attentionItems().length) }}
           </h2>
 
-          <!-- Status Filters -->
-          <div class="filter-group" role="radiogroup" aria-label="Status Filters">
-            <button
-              type="button"
-              class="filter-pill"
-              [class.is-active]="statusFilter() === 'ALL'"
-              (click)="setStatusFilter('ALL')"
-            >
-              {{ copy().management.operations.activeQueue.filterAll }}
-            </button>
-            <button
-              type="button"
-              class="filter-pill"
-              [class.is-active]="statusFilter() === 'Pending'"
-              (click)="setStatusFilter('Pending')"
-            >
-              {{ copy().management.operations.activeQueue.filterPending }}
-            </button>
-            <button
-              type="button"
-              class="filter-pill"
-              [class.is-active]="statusFilter() === 'Preparing'"
-              (click)="setStatusFilter('Preparing')"
-            >
-              {{ copy().management.operations.activeQueue.filterPreparing }}
-            </button>
-            <button
-              type="button"
-              class="filter-pill"
-              [class.is-active]="statusFilter() === 'Ready'"
-              (click)="setStatusFilter('Ready')"
-            >
-              {{ copy().management.operations.activeQueue.filterReady }}
-            </button>
-            <button
-              type="button"
-              class="filter-pill"
-              [class.is-active]="statusFilter() === 'OnTheWay'"
-              (click)="setStatusFilter('OnTheWay')"
-            >
-              {{ copy().management.operations.activeQueue.filterOnTheWay }}
-            </button>
-          </div>
-
-          <!-- Fulfillment Filters -->
-          <div class="filter-group" role="radiogroup" aria-label="Fulfillment Filters">
-            <button
-              type="button"
-              class="filter-pill filter-pill--subtle"
-              [class.is-active]="fulfillmentFilter() === 'ALL'"
-              (click)="setFulfillmentFilter('ALL')"
-            >
-              {{ copy().management.operations.activeQueue.filterAll }}
-            </button>
-            <button
-              type="button"
-              class="filter-pill filter-pill--subtle"
-              [class.is-active]="fulfillmentFilter() === 'Takeaway'"
-              (click)="setFulfillmentFilter('Takeaway')"
-            >
-              <app-management-icon name="takeaway" />
-              {{ copy().management.operations.activeQueue.filterTakeaway }}
-            </button>
-            <button
-              type="button"
-              class="filter-pill filter-pill--subtle"
-              [class.is-active]="fulfillmentFilter() === 'Delivery'"
-              (click)="setFulfillmentFilter('Delivery')"
-            >
-              <app-management-icon name="delivery" />
-              {{ copy().management.operations.activeQueue.filterDelivery }}
-            </button>
-          </div>
-        </div>
-
-        <div class="queue-toolbar__right">
-          <!-- Search Bar -->
-          <div class="search-box">
-            <span class="search-icon"><app-management-icon name="search" /></span>
-            <input
-              type="search"
-              class="search-input"
-              [placeholder]="copy().management.operations.activeQueue.searchPlaceholder"
-              [ngModel]="searchQuery()"
-              (ngModelChange)="searchQuery.set($event)"
-              [attr.aria-label]="copy().management.operations.activeQueue.searchPlaceholder"
-            />
-            @if (searchQuery().length > 0) {
-              <button
-                type="button"
-                class="search-clear-btn"
-                (click)="searchQuery.set('')"
-                aria-label="Clear Search"
-              >
-                <app-management-icon name="close" />
-              </button>
-            }
-          </div>
-        </div>
-      </div>
-
-      <!-- Active Orders Table / Cards -->
-      @if (filteredOrders().length === 0) {
-        <div class="queue-empty-state">
-          <span class="empty-icon"><app-management-icon name="operations" /></span>
-          @if (searchQuery().length > 0) {
-            <p>{{ copy().management.operations.activeQueue.noSearchResults }}</p>
-            <button type="button" class="btn btn-secondary btn-sm" (click)="searchQuery.set('')">
-              {{ copy().management.operations.activeQueue.filterAll }}
-            </button>
-          } @else {
-            <p>{{ copy().management.operations.activeQueue.emptyActive }}</p>
-          }
-        </div>
-      } @else {
-        <!-- Desktop High-Density Table -->
-        <div class="table-responsive">
-          <table class="ops-table" aria-label="Active Orders Queue">
-            <thead>
-              <tr>
-                <th scope="col">{{ copy().management.operations.activeQueue.colCode }}</th>
-                <th scope="col">{{ copy().management.operations.activeQueue.colCustomer }}</th>
-                <th scope="col">{{ copy().management.operations.activeQueue.colType }}</th>
-                <th scope="col">{{ copy().management.operations.activeQueue.colStatus }}</th>
-                <th scope="col">
-                  {{ copy().management.operations.activeQueue.colElapsedCreated }}
-                </th>
-                <th scope="col">
-                  {{ copy().management.operations.activeQueue.colElapsedStatus }}
-                </th>
-                <th scope="col">{{ copy().management.operations.activeQueue.colDriver }}</th>
-                <th scope="col">{{ copy().management.operations.activeQueue.colTotal }}</th>
-                <th scope="col">{{ copy().management.operations.activeQueue.colActions }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (order of filteredOrders(); track order.orderId) {
-                <tr
-                  class="ops-table__row"
-                  tabindex="0"
-                  [class.is-selected]="selectedOrder()?.orderId === order.orderId"
-                  (click)="selectOrder(order)"
-                  (keydown.enter)="selectOrder(order)"
-                >
-                  <!-- Public Code -->
-                  <td class="cell--code">
-                    <span class="public-code-badge">{{ order.publicCode }}</span>
-                  </td>
-
-                  <!-- Customer -->
-                  <td class="cell--customer">
-                    <div class="customer-info">
-                      <span class="customer-info__name">{{ order.customerName }}</span>
-                      @if (order.customerNote) {
-                        <span class="customer-info__has-note" title="Note attached"
-                          ><app-management-icon name="note"
-                        /></span>
-                      }
-                    </div>
-                  </td>
-
-                  <!-- Fulfillment Type -->
-                  <td class="cell--type">
-                    @if (order.orderType === 'Delivery') {
-                      <span class="type-pill type-pill--delivery">
-                        <app-management-icon name="delivery" />
-                        {{ copy().management.operations.activeQueue.filterDelivery }}
-                      </span>
-                    } @else {
-                      <span class="type-pill type-pill--takeaway">
-                        <app-management-icon name="takeaway" />
-                        {{ copy().management.operations.activeQueue.filterTakeaway }}
-                      </span>
-                    }
-                  </td>
-
-                  <!-- Status -->
-                  <td class="cell--status">
-                    <span class="badge" [ngClass]="getStatusBadgeClass(order.status)">
-                      {{ getStatusLabel(order.status) }}
-                    </span>
-                  </td>
-
-                  <!-- Created Elapsed -->
-                  <td class="cell--time">
-                    <span class="elapsed-time">{{ formatElapsed(order.createdAtUtc) }}</span>
-                  </td>
-
-                  <!-- In State Elapsed -->
-                  <td class="cell--in-state">
-                    <span class="in-state-time">{{
-                      formatInState(order.currentStatusSinceUtc)
-                    }}</span>
-                  </td>
-
-                  <!-- Driver -->
-                  <td class="cell--driver">
-                    @if (order.orderType === 'Delivery') {
-                      @if (order.driverName) {
-                        <span class="driver-assigned"
-                          ><app-management-icon name="delivery" /> {{ order.driverName }}</span
-                        >
-                      } @else {
-                        <span class="driver-unassigned"
-                          ><app-management-icon name="warning" />
-                          {{ copy().management.operations.drawer.driverNotAssigned }}</span
-                        >
-                      }
-                    } @else {
-                      <span class="driver-na">—</span>
-                    }
-                  </td>
-
-                  <!-- Total -->
-                  <td class="cell--total">
-                    <span class="price-value">{{ formatCurrency(order.total) }}</span>
-                  </td>
-
-                  <!-- View Action -->
-                  <td class="cell--actions">
-                    <button
-                      type="button"
-                      class="btn btn-secondary btn-xs view-btn"
-                      (click)="selectOrder(order); $event.stopPropagation()"
-                      [attr.aria-label]="
-                        copy().management.operations.activeQueue.viewOrder + ' ' + order.publicCode
-                      "
-                    >
-                      {{ copy().management.operations.activeQueue.viewOrder }}
-                    </button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Mobile Cards Flow -->
-        <div class="mobile-cards-flow">
-          @for (order of filteredOrders(); track order.orderId) {
-            <div
-              class="mobile-order-card"
-              role="button"
-              tabindex="0"
-              [class.is-selected]="selectedOrder()?.orderId === order.orderId"
-              (click)="selectOrder(order)"
-              (keydown.enter)="selectOrder(order)"
-            >
-              <div class="mobile-order-card__header">
-                <span class="public-code-badge">{{ order.publicCode }}</span>
-                <span class="badge" [ngClass]="getStatusBadgeClass(order.status)">
-                  {{ getStatusLabel(order.status) }}
-                </span>
-              </div>
-
-              <div class="mobile-order-card__row">
-                <span class="customer-info__name">{{ order.customerName }}</span>
-                @if (order.orderType === 'Delivery') {
-                  <span class="type-pill type-pill--delivery">
-                    <app-management-icon name="delivery" />
-                    {{ copy().management.operations.activeQueue.filterDelivery }}
-                  </span>
-                } @else {
-                  <span class="type-pill type-pill--takeaway">
-                    <app-management-icon name="takeaway" />
-                    {{ copy().management.operations.activeQueue.filterTakeaway }}
-                  </span>
-                }
-              </div>
-
-              <div class="mobile-order-card__details">
-                <div class="timing-detail">
-                  <span
-                    ><app-management-icon name="clock" />
-                    {{ formatElapsed(order.createdAtUtc) }}</span
+          <ul id="attention-list" class="attention__list">
+            @for (item of shownAttention(); track item.orderId) {
+              <li class="alert-card">
+                <p class="alert-card__reason">{{ attentionReason(item.reasonCode) }}</p>
+                <p class="alert-card__time">{{ elapsed(item.createdAtUtc) }}</p>
+                <p class="alert-card__facts">
+                  <bdi class="code" dir="ltr">{{ item.publicCode }}</bdi>
+                  <span class="alert-card__name"
+                    ><bdi>{{ item.customerName }}</bdi></span
                   >
-                  <span class="separator">•</span>
-                  <span>{{ formatInState(order.currentStatusSinceUtc) }}</span>
-                </div>
-
-                @if (order.orderType === 'Delivery') {
-                  <div class="driver-detail">
-                    @if (order.driverName) {
-                      <span><app-management-icon name="delivery" /> {{ order.driverName }}</span>
-                    } @else {
-                      <span class="driver-unassigned"
-                        ><app-management-icon name="warning" />
-                        {{ copy().management.operations.drawer.driverNotAssigned }}</span
-                      >
-                    }
-                  </div>
-                }
-              </div>
-
-              <div class="mobile-order-card__footer">
-                <span class="price-value">{{ formatCurrency(order.total) }}</span>
+                  <span class="with-icon">
+                    <app-management-icon [name]="typeIcons[item.orderType]" />
+                    {{ text.types[item.orderType] }}
+                  </span>
+                  <span>{{ money(item.total) }}</span>
+                </p>
                 <button
                   type="button"
-                  class="btn btn-secondary btn-xs"
-                  (click)="selectOrder(order); $event.stopPropagation()"
+                  class="button open-order"
+                  [attr.data-order]="item.orderId"
+                  [attr.aria-label]="text.orders.view + ' ' + item.publicCode"
+                  (click)="openOrder(item.orderId)"
                 >
-                  {{ copy().management.operations.activeQueue.viewOrder }}
+                  <span>{{ text.orders.view }}</span>
                   <app-management-icon name="forward" />
                 </button>
-              </div>
-            </div>
-          }
-        </div>
-      }
-    </section>
-  }
-</div>
-
-<!-- SECTION 4: Quick Order Inspection Side Drawer -->
-@if (isDrawerOpen()) {
-  <div class="drawer-backdrop" (click)="closeDrawer()" aria-hidden="true"></div>
-
-  <aside
-    class="ops-drawer"
-    role="dialog"
-    aria-modal="true"
-    [attr.aria-label]="copy().management.operations.drawer.title"
-  >
-    @if (selectedOrder(); as order) {
-      <div class="drawer-header">
-        <div class="drawer-header__title">
-          <span class="drawer-public-code">{{ order.publicCode }}</span>
-          <span class="badge" [ngClass]="getStatusBadgeClass(order.status)">
-            {{ getStatusLabel(order.status) }}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          class="drawer-close-btn"
-          (click)="closeDrawer()"
-          [attr.aria-label]="copy().management.operations.drawer.close"
-        >
-          <app-management-icon name="close" />
-        </button>
-      </div>
-
-      <div class="drawer-content">
-        <!-- Timings Banner -->
-        <div class="drawer-section drawer-section--timings">
-          <div class="timing-badge">
-            <span class="timing-label">{{ copy().management.operations.drawer.createdAt }}:</span>
-            <span class="timing-val"
-              >{{ formatTime(order.createdAtUtc) }} ({{ formatElapsed(order.createdAtUtc) }})</span
-            >
-          </div>
-          <div class="timing-badge">
-            <span class="timing-label"
-              >{{ copy().management.operations.activeQueue.colElapsedStatus }}:</span
-            >
-            <span class="timing-val">{{ formatInState(order.currentStatusSinceUtc) }}</span>
-          </div>
-        </div>
-
-        <!-- Customer & Fulfillment Section -->
-        <div class="drawer-section">
-          <h3 class="drawer-section__title">
-            {{ copy().management.operations.drawer.customerName }} &
-            {{ copy().management.operations.drawer.orderType }}
-          </h3>
-          <div class="drawer-info-grid">
-            <div class="info-item">
-              <span class="info-label">{{ copy().management.operations.drawer.customerName }}</span>
-              <span class="info-value">{{ order.customerName }}</span>
-            </div>
-            <div class="info-item">
-              <span class="info-label">{{
-                copy().management.operations.drawer.customerPhone
-              }}</span>
-              <a [href]="'tel:' + order.customerPhone" class="info-link info-value" dir="ltr">
-                <app-management-icon name="phone" /> {{ order.customerPhone }}
-              </a>
-            </div>
-            <div class="info-item">
-              <span class="info-label">{{ copy().management.operations.drawer.orderType }}</span>
-              <span class="info-value">
-                @if (order.orderType === 'Delivery') {
-                  <app-management-icon name="delivery" />
-                  {{ copy().management.operations.activeQueue.filterDelivery }}
-                } @else {
-                  <app-management-icon name="takeaway" />
-                  {{ copy().management.operations.activeQueue.filterTakeaway }}
-                }
-              </span>
-            </div>
-            @if (order.orderType === 'Delivery') {
-              @if (order.deliveryAreaNameAr || order.deliveryAreaNameEn) {
-                <div class="info-item">
-                  <span class="info-label">{{
-                    copy().management.operations.drawer.deliveryArea
-                  }}</span>
-                  <span class="info-value">
-                    {{
-                      language.current() === 'ar'
-                        ? order.deliveryAreaNameAr
-                        : order.deliveryAreaNameEn
-                    }}
-                  </span>
-                </div>
-              }
-              @if (order.address) {
-                <div class="info-item info-item--full">
-                  <span class="info-label">{{ copy().management.operations.drawer.address }}</span>
-                  <span class="info-value">{{ order.address }}</span>
-                </div>
-              }
-            }
-          </div>
-        </div>
-
-        <!-- Customer Note Box -->
-        @if (order.customerNote) {
-          <div class="drawer-section drawer-section--note">
-            <h3 class="drawer-section__title">
-              <app-management-icon name="note" />
-              {{ copy().management.operations.drawer.customerNote }}
-            </h3>
-            <div class="customer-note-box">
-              <p>{{ order.customerNote }}</p>
-            </div>
-          </div>
-        }
-
-        <!-- Items Breakdown -->
-        <div class="drawer-section">
-          <h3 class="drawer-section__title">
-            {{ copy().management.operations.drawer.itemsTitle }}
-          </h3>
-          <ul class="drawer-items-list">
-            @for (item of order.items; track $index) {
-              <li class="drawer-item-row">
-                <span class="drawer-item-qty">{{ item.quantity }}x</span>
-                <span class="drawer-item-name">
-                  {{ language.current() === 'ar' ? item.productNameAr : item.productNameEn }}
-                </span>
               </li>
             }
           </ul>
 
-          <!-- Financial Summary -->
-          <div class="drawer-financials">
-            <div class="financial-row">
-              <span>{{ copy().management.operations.drawer.subtotal }}</span>
-              <span>{{ formatCurrency(order.subtotal) }}</span>
-            </div>
-            @if (order.orderType === 'Delivery') {
-              <div class="financial-row">
-                <span>{{ copy().management.operations.drawer.deliveryFee }}</span>
-                <span>{{ formatCurrency(order.deliveryFee) }}</span>
-              </div>
-            }
-            <div class="financial-row financial-row--grand-total">
-              <span>{{ copy().management.operations.drawer.total }}</span>
-              <span class="grand-total-val">{{ formatCurrency(order.total) }}</span>
-            </div>
-            <div class="financial-row financial-row--payment">
-              <span>{{ copy().management.operations.drawer.paymentStatus }}</span>
-              <span
-                class="payment-pill"
-                [class.payment-pill--paid]="order.paymentStatus === 'Paid'"
-                [class.payment-pill--pending]="order.paymentStatus === 'Pending'"
-              >
-                @if (order.paymentStatus === 'Paid') {
-                  <app-management-icon name="check" />
-                  {{ copy().management.operations.drawer.paid }}
-                } @else {
-                  <app-management-icon name="clock" />
-                  {{ copy().management.operations.drawer.pendingPayment }} ({{
-                    copy().management.operations.drawer.cashOnDelivery
-                  }})
-                }
-              </span>
-            </div>
-          </div>
-        </div>
+          @if (attentionItems().length > attentionPreview) {
+            <button
+              type="button"
+              class="button attention__more"
+              aria-controls="attention-list"
+              [attr.aria-expanded]="showAllAttention()"
+              (click)="showAllAttention.set(!showAllAttention())"
+            >
+              {{
+                showAllAttention()
+                  ? text.attention.showLess
+                  : text.attention.showAll + ' (' + count(attentionItems().length) + ')'
+              }}
+            </button>
+          }
+        </section>
+      }
 
-        <!-- Driver Information (For Delivery) -->
-        @if (order.orderType === 'Delivery') {
-          <div class="drawer-section">
-            <h3 class="drawer-section__title">
-              {{ copy().management.operations.drawer.driverInfo }}
-            </h3>
-            <div class="driver-status-card">
-              @if (order.driverId) {
-                <div class="driver-card-assigned">
-                  <span class="driver-avatar"><app-management-icon name="delivery" /></span>
-                  <div class="driver-meta">
-                    <span class="driver-name-text">{{ order.driverName }}</span>
-                    @if (order.driverAssignedAtUtc) {
-                      <span class="driver-time"
-                        >{{ copy().management.operations.drawer.assignedAt }}
-                        {{ formatTime(order.driverAssignedAtUtc) }}</span
-                      >
-                    }
-                  </div>
-                </div>
-              } @else {
-                <div class="driver-card-empty">
-                  <span
-                    ><app-management-icon name="warning" />
-                    {{ copy().management.operations.drawer.driverNotAssigned }}</span
-                  >
-                </div>
-              }
-            </div>
-          </div>
-        }
+      <section class="orders" aria-labelledby="orders-title">
+        <h2 #ordersTitle id="orders-title" class="orders__title" tabindex="-1">
+          {{ text.orders.title }}
+        </h2>
 
-        <!-- Status History Timeline -->
-        <div class="drawer-section">
-          <h3 class="drawer-section__title">
-            {{ copy().management.operations.drawer.historyTitle }}
-          </h3>
-          @if (order.statusHistory.length === 0) {
-            <p class="empty-history">{{ copy().management.operations.drawer.noHistory }}</p>
-          } @else {
-            <ol class="history-timeline">
-              @for (entry of order.statusHistory; track $index) {
-                <li class="timeline-step">
-                  <div class="timeline-step__marker"></div>
-                  <div class="timeline-step__content">
-                    <div class="timeline-step__header">
-                      <span
-                        class="timeline-status-badge"
-                        [ngClass]="getStatusBadgeClass(entry.newStatus)"
-                      >
-                        {{ getStatusLabel(entry.newStatus) }}
-                      </span>
-                      <span class="timeline-time">{{ formatTime(entry.changedAtUtc) }}</span>
-                    </div>
-                    @if (entry.actorRole || entry.notes) {
-                      <div class="timeline-step__details">
-                        @if (entry.actorRole) {
-                          <span class="actor-tag">[{{ entry.actorRole }}]</span>
-                        }
-                        @if (entry.notes) {
-                          <span class="notes-text">{{ entry.notes }}</span>
-                        }
-                      </div>
-                    }
-                  </div>
-                </li>
-              }
-            </ol>
+        <div class="statuses" role="group" [attr.aria-label]="text.orders.statusFilter">
+          @for (choice of statusChoices(); track choice.value) {
+            <button
+              type="button"
+              class="choice statuses__choice"
+              [class.is-empty]="choice.count === 0"
+              [attr.aria-pressed]="statusFilter() === choice.value"
+              (click)="statusFilter.set(choice.value)"
+            >
+              <app-management-icon [name]="choice.icon" />
+              <span class="statuses__label">{{ choice.label }}</span>
+              <span class="statuses__count">{{ count(choice.count) }}</span>
+            </button>
           }
         </div>
-      </div>
+
+        <div class="tools">
+          <div class="search">
+            <label class="search__label" for="operations-search">{{
+              text.orders.searchLabel
+            }}</label>
+            <div class="search__box">
+              <app-management-icon name="search" />
+              <input
+                #searchField
+                id="operations-search"
+                class="search__field"
+                [class.has-text]="searchQuery()"
+                type="search"
+                autocomplete="off"
+                [placeholder]="text.orders.searchPlaceholder"
+                [value]="searchQuery()"
+                (input)="searchQuery.set(searchField.value)"
+              />
+              @if (searchQuery()) {
+                <button
+                  type="button"
+                  class="search__clear"
+                  [attr.aria-label]="text.orders.clearSearch"
+                  (click)="clearSearch()"
+                >
+                  <app-management-icon name="close" />
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="types" role="group" [attr.aria-label]="text.orders.typeFilter">
+            @for (choice of typeChoices(); track choice.value) {
+              <button
+                type="button"
+                class="choice types__choice"
+                [attr.aria-pressed]="fulfillmentFilter() === choice.value"
+                (click)="fulfillmentFilter.set(choice.value)"
+              >
+                @if (choice.icon) {
+                  <app-management-icon [name]="choice.icon" />
+                }
+                {{ choice.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (activeOrders().length === 0) {
+          <div class="orders__empty">
+            <p class="orders__empty-title">{{ text.orders.empty }}</p>
+            <p>{{ text.orders.emptyHint }}</p>
+          </div>
+        } @else if (filteredOrders().length === 0) {
+          <div class="orders__empty">
+            <p class="orders__empty-title">{{ text.orders.noResults }}</p>
+            <button type="button" class="button clear-filters" (click)="clearFilters()">
+              {{ text.orders.clearFilters }}
+            </button>
+          </div>
+        } @else {
+          @if (filtered()) {
+            <div class="orders__shown">
+              <p>{{ listState() }}</p>
+              <button type="button" class="button clear-filters" (click)="clearFilters()">
+                {{ text.orders.clearFilters }}
+              </button>
+            </div>
+          }
+
+          <ul class="orders__list">
+            @for (order of filteredOrders(); track order.orderId) {
+              <li class="order" [class.is-open]="selected()?.order?.orderId === order.orderId">
+                <div class="order__who">
+                  <p class="order__code">
+                    <bdi class="code" dir="ltr">{{ order.publicCode }}</bdi>
+                  </p>
+                  <p class="order__name">
+                    <bdi>{{ order.customerName }}</bdi>
+                  </p>
+                </div>
+                <p class="order__status">
+                  <app-management-icon [name]="statusIcons[order.status]" />
+                  {{ text.statuses[order.status] }}
+                </p>
+                <div class="order__type">
+                  <span class="with-icon">
+                    <app-management-icon [name]="typeIcons[order.orderType]" />
+                    {{ text.types[order.orderType] }}
+                  </span>
+                  @if (order.orderType === 'Delivery') {
+                    @if (order.driverName) {
+                      <span class="order__driver"
+                        ><bdi>{{ order.driverName }}</bdi></span
+                      >
+                    } @else {
+                      <span class="with-icon" [class.is-problem]="waitsForDriver(order)">
+                        @if (waitsForDriver(order)) {
+                          <app-management-icon name="warning" />
+                        }
+                        {{ text.orders.noDriver }}
+                      </span>
+                    }
+                  }
+                  @if (order.customerNote) {
+                    <span class="with-icon order__note">
+                      <app-management-icon name="note" />
+                      {{ text.orders.hasNote }}
+                    </span>
+                  }
+                </div>
+                <p class="order__time">{{ elapsed(order.createdAtUtc) }}</p>
+                <p class="order__total">{{ money(order.total) }}</p>
+                <button
+                  type="button"
+                  class="button open-order"
+                  [attr.data-order]="order.orderId"
+                  [attr.aria-label]="text.orders.view + ' ' + order.publicCode"
+                  (click)="openOrder(order.orderId)"
+                >
+                  <span>{{ text.orders.view }}</span>
+                  <app-management-icon name="forward" />
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
     }
-  </aside>
+  }
+</div>
+
+@if (selected(); as current) {
+  <app-order-details-drawer
+    [order]="current.order"
+    [seenAt]="current.seenAt"
+    [now]="now()"
+    [gone]="selectedGone()"
+    [refreshFailed]="loadFailed()"
+    [live]="realtimeStatus() === 'connected'"
+    (closed)="closeOrder()"
+  />
 }

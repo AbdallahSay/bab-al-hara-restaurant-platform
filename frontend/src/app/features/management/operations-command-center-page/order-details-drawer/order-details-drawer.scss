@@ -1,0 +1,236 @@
+@use '../../management-theme' as theme;
+
+:host {
+  display: contents;
+}
+
+@include theme.focus-ring;
+
+h2,
+h3,
+p,
+dl,
+dd,
+ul,
+ol {
+  margin: 0;
+}
+
+bdi,
+p {
+  overflow-wrap: anywhere;
+}
+
+.drawer {
+  inline-size: min(34rem, 100%);
+  max-inline-size: 100%;
+  block-size: 100dvh;
+  max-block-size: 100dvh;
+  margin: 0;
+  margin-inline-start: auto;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+
+  &::backdrop {
+    background: rgb(36 27 29 / 55%);
+  }
+}
+
+.drawer__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-4);
+  /* A press on the empty end of a short order must not count as outside */
+  min-block-size: 100%;
+  padding: 0 var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
+}
+
+/* Close stays in reach however long the order is */
+.drawer__header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-inline: calc(-1 * var(--space-4));
+  padding: var(--space-3) var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.drawer__title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.4;
+
+  bdi {
+    white-space: nowrap;
+  }
+}
+
+.drawer__close,
+.drawer__phone {
+  @include theme.button;
+
+  flex-shrink: 0;
+}
+
+/* No gap for a warning that is not there */
+.drawer__warning-area:empty {
+  margin-block-end: calc(-1 * var(--space-4));
+}
+
+.drawer__warning {
+  @include theme.notice;
+
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.drawer__section {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.drawer__section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.drawer__note {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+
+  p {
+    /* Each line keeps its own direction, Arabic or English */
+    unicode-bidi: plaintext;
+    white-space: pre-line;
+  }
+}
+
+.drawer__no-driver.is-problem {
+  color: var(--color-warning);
+  font-weight: 800;
+}
+
+.facts__row {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 2fr) minmax(0, 5fr);
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding-block: var(--space-1);
+
+  dt {
+    color: var(--color-ink-muted);
+    font-size: 1rem;
+  }
+
+  dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-2);
+    min-inline-size: 0;
+    font-weight: 600;
+  }
+
+  app-management-icon {
+    align-self: center;
+  }
+}
+
+.facts__row .facts__status {
+  display: inline;
+  font-weight: 800;
+}
+
+.facts__exact {
+  color: var(--color-ink-muted);
+  font-weight: 400;
+}
+
+.facts--money {
+  padding-block-start: var(--space-2);
+  border-block-start: 1px dashed var(--color-border-strong);
+}
+
+.facts__row--total {
+  dt,
+  dd {
+    color: var(--color-ink);
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+}
+
+.items,
+.history {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.items__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.items__quantity {
+  flex-shrink: 0;
+  min-inline-size: 2.5rem;
+  font-weight: 800;
+}
+
+.history__step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+
+  > app-management-icon {
+    margin-block-start: 0.2em;
+    color: var(--color-ink-muted);
+  }
+}
+
+.history__name {
+  font-weight: 700;
+}
+
+.history__when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  color: var(--color-ink-muted);
+  font-size: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .drawer__body {
+    padding-inline: var(--space-5);
+  }
+
+  .drawer__header {
+    margin-inline: calc(-1 * var(--space-5));
+    padding-inline: var(--space-5);
+  }
+}
