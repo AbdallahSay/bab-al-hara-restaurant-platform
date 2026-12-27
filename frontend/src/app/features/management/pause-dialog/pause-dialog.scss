@@ -1,0 +1,52 @@
+@use '../management-theme' as theme;
+
+/* Closed, it takes no space in the layout around it */
+:host {
+  display: contents;
+}
+
+@include theme.focus-ring;
+
+.pause-dialog {
+  inline-size: min(32rem, calc(100vw - 2rem));
+  padding: var(--space-5);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-subtle);
+
+  &::backdrop {
+    background: rgb(36 27 29 / 55%);
+  }
+}
+
+.pause-dialog__title {
+  margin: 0 0 var(--space-2);
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.pause-dialog__body {
+  margin: 0 0 var(--space-5);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.pause-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.pause-dialog__button {
+  @include theme.button;
+
+  flex: 1 1 11rem;
+  min-block-size: 3rem;
+}
+
+.pause-dialog__button--primary {
+  @include theme.button-primary;
+}

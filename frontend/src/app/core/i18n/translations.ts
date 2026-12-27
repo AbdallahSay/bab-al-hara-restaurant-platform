@@ -464,17 +464,35 @@ export interface UiCopy {
   readonly management: {
     readonly title: string;
     readonly menuTitle: string;
-    readonly hubTitle: string;
-    readonly signInTitle: string;
-    readonly signInSubtitle: string;
-    readonly signIn: string;
-    readonly signingIn: string;
-    readonly email: string;
-    readonly invalidEmail: string;
-    readonly password: string;
     readonly signOut: string;
-    readonly overview: string;
-    readonly navMenu: string;
+    readonly signIn: {
+      readonly title: string;
+      readonly email: string;
+      readonly password: string;
+      readonly emailRequired: string;
+      readonly emailInvalid: string;
+      readonly passwordRequired: string;
+      readonly show: string;
+      readonly hide: string;
+      readonly showPassword: string;
+      readonly hidePassword: string;
+      readonly submit: string;
+      readonly submitting: string;
+      readonly wrongTitle: string;
+      readonly wrongBody: string;
+      readonly forbiddenTitle: string;
+      readonly forbiddenBody: string;
+      readonly tooManyTitle: string;
+      readonly tooManyBody: string;
+      readonly offlineTitle: string;
+      readonly offlineBody: string;
+      readonly serverTitle: string;
+      readonly serverBody: string;
+      readonly signedInTitle: string;
+      readonly signedInAs: string;
+      readonly continue: string;
+      readonly useAnother: string;
+    };
     readonly shell: {
       readonly skipToContent: string;
       readonly navLabel: string;
@@ -592,23 +610,23 @@ export interface UiCopy {
     };
     readonly restaurantControl: {
       readonly title: string;
-      readonly subtitle: string;
-      readonly acceptingOrders: string;
-      readonly openBadge: string;
-      readonly pausedBadge: string;
-      readonly pauseMessageAr: string;
-      readonly pauseMessageEn: string;
-      readonly pauseMessageArPlaceholder: string;
-      readonly pauseMessageEnPlaceholder: string;
-      readonly charCount: string;
+      readonly openMeaning: string;
+      readonly pausedMeaning: string;
       readonly lastUpdated: string;
       readonly updatedBy: string;
-      readonly saveButton: string;
-      readonly saving: string;
-      readonly savedSuccess: string;
+      readonly pauseWithMessage: string;
+      readonly messageTitle: string;
+      readonly messageHint: string;
+      readonly pauseMessageAr: string;
+      readonly pauseMessageEn: string;
+      readonly charCount: string;
+      readonly saveMessage: string;
+      readonly messageUnsaved: string;
+      readonly messageSaved: string;
       readonly saveError: string;
       readonly staleError: string;
-      readonly refreshPrompt: string;
+      readonly messageConflict: string;
+      readonly useSavedMessage: string;
     };
     readonly setupPrompt: {
       readonly title: string;
@@ -657,12 +675,14 @@ export interface UiCopy {
     };
     readonly stats: {
       readonly title: string;
-      readonly totalCategories: string;
-      readonly activeCategories: string;
-      readonly totalMenuItems: string;
       readonly availableItems: string;
       readonly soldOutItems: string;
+      readonly activeCategories: string;
+      readonly of: string;
       readonly archivedItems: string;
+      readonly empty: string;
+      readonly openMenu: string;
+      readonly addFirst: string;
     };
     readonly categories: {
       readonly title: string;
@@ -782,8 +802,6 @@ export interface UiCopy {
     readonly errors: {
       readonly loadFailed: string;
       readonly retry: string;
-      readonly unauthorized: string;
-      readonly forbidden: string;
     };
   };
   readonly employees: {
@@ -1621,17 +1639,35 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
     management: {
       title: 'لوحة تحكم الإدارة',
       menuTitle: 'إدارة قائمة الطعام والأصناف',
-      hubTitle: 'مركز العمليات والإدارة',
-      signInTitle: 'تسجيل دخول الإدارة',
-      signInSubtitle: 'لوحة تحكم المشرفين والمديرين لمتابعة وتشغيل المطعم',
-      signIn: 'تسجيل الدخول',
-      signingIn: 'جاري تسجيل الدخول…',
-      email: 'البريد الإلكتروني',
-      invalidEmail: 'أدخل بريدًا إلكترونيًا صحيحًا.',
-      password: 'كلمة المرور',
       signOut: 'تسجيل الخروج',
-      overview: 'نظرة عامة',
-      navMenu: 'إدارة القائمة والأصناف',
+      signIn: {
+        title: 'دخول الإدارة',
+        email: 'البريد الإلكتروني',
+        password: 'كلمة المرور',
+        emailRequired: 'اكتب البريد الإلكتروني.',
+        emailInvalid: 'اكتب البريد كاملًا، مثل name@example.com',
+        passwordRequired: 'اكتب كلمة المرور.',
+        show: 'إظهار',
+        hide: 'إخفاء',
+        showPassword: 'إظهار كلمة المرور',
+        hidePassword: 'إخفاء كلمة المرور',
+        submit: 'تسجيل الدخول',
+        submitting: 'جاري تسجيل الدخول…',
+        wrongTitle: 'لم يتم تسجيل الدخول',
+        wrongBody: 'راجع البريد الإلكتروني وكلمة المرور، وتأكد أنك تستخدم حساب إدارة.',
+        forbiddenTitle: 'غير مسموح بالدخول',
+        forbiddenBody: 'لا يمكنك فتح صفحات الإدارة. اطلب المساعدة من مدير المطعم.',
+        tooManyTitle: 'محاولات كثيرة',
+        tooManyBody: 'انتظر ٥ دقائق، ثم حاول مرة أخرى.',
+        offlineTitle: 'لا يوجد اتصال',
+        offlineBody: 'تأكد من الإنترنت، ثم حاول مرة أخرى.',
+        serverTitle: 'حدثت مشكلة في النظام',
+        serverBody: 'المشكلة ليست منك. حاول مرة أخرى بعد قليل.',
+        signedInTitle: 'أنت مسجل الدخول بالفعل',
+        signedInAs: 'الحساب:',
+        continue: 'متابعة إلى الإدارة',
+        useAnother: 'الدخول بحساب آخر',
+      },
       shell: {
         skipToContent: 'انتقل إلى المحتوى',
         navLabel: 'أقسام الإدارة',
@@ -1749,23 +1785,24 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       },
       restaurantControl: {
         title: 'حالة استقبال الطلبات',
-        subtitle: 'التحكم في فتح المطعم أو إيقاف استقبال الطلبات مؤقتاً مع رسالة توضيحية للعملاء',
-        acceptingOrders: 'استقبال الطلبات الآن',
-        openBadge: 'مفتوح ويستقبل الطلبات',
-        pausedBadge: 'متوقف مؤقتاً',
-        pauseMessageAr: 'رسالة الإيقاف المؤقت (بالعربية)',
-        pauseMessageEn: 'رسالة الإيقاف المؤقت (بالإنجليزية)',
-        pauseMessageArPlaceholder: 'مثال: نعتذر، نستقبل طلباتكم بعد ساعة بسبب ضغط العمل.',
-        pauseMessageEnPlaceholder: 'e.g. Sorry, we are temporarily paused due to high rush.',
-        charCount: 'حرف',
-        lastUpdated: 'آخر تحديث',
+        openMeaning: 'يستطيع العملاء إرسال الطلبات الآن.',
+        pausedMeaning: 'لا يستطيع العملاء إرسال طلبات جديدة.',
+        lastUpdated: 'آخر تغيير',
         updatedBy: 'بواسطة',
-        saveButton: 'حفظ حالة المطعم',
-        saving: 'جاري الحفظ…',
-        savedSuccess: 'تم تحديث حالة المطعم بنجاح.',
-        saveError: 'حدث خطأ أثناء حفظ حالة المطعم. يرجى المحاولة مرة أخرى.',
-        staleError: 'تم تعديل حالة المطعم بواسطة مدير آخر. تم تحديث البيانات المعروضة.',
-        refreshPrompt: 'تحديث البيانات',
+        pauseWithMessage: 'إيقاف الطلبات مع رسالة',
+        messageTitle: 'رسالة للعملاء أثناء الإيقاف',
+        messageHint: 'الكتابة اختيارية. بدون رسالة يرى العملاء:',
+        pauseMessageAr: 'الرسالة بالعربية',
+        pauseMessageEn: 'الرسالة بالإنجليزية',
+        charCount: 'حرف',
+        saveMessage: 'حفظ الرسالة',
+        messageUnsaved: 'لم تُحفظ الرسالة بعد.',
+        messageSaved: 'تم الحفظ. هذا ما يراه العملاء الآن.',
+        saveError: 'لم نتأكد من حفظ التغيير. حاول مرة أخرى.',
+        staleError: 'غيّر شخص آخر حالة المطعم قبلك. هذه هي الحالة الآن. راجعها ثم حاول مرة أخرى.',
+        messageConflict:
+          'غيّر شخص آخر الرسالة قبلك، ولم تُحفظ رسالتك. إذا عرضت الرسالة المحفوظة، سيُحذف النص الذي كتبته.',
+        useSavedMessage: 'عرض الرسالة المحفوظة',
       },
       setupPrompt: {
         title: 'أكمل إعداد مطعمك',
@@ -1816,13 +1853,15 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
         updatedBy: 'بواسطة',
       },
       stats: {
-        title: 'إحصائيات القائمة',
-        totalCategories: 'إجمالي الأقسام',
-        activeCategories: 'الأقسام النشطة',
-        totalMenuItems: 'إجمالي الأصناف',
-        availableItems: 'الأصناف المتوفرة',
-        soldOutItems: 'أصناف غير متوفرة (نفدت)',
+        title: 'ملخص القائمة',
+        availableItems: 'أصناف متاحة',
+        soldOutItems: 'أصناف نفدت',
+        activeCategories: 'أقسام ظاهرة',
+        of: 'من',
         archivedItems: 'أصناف مؤرشفة',
+        empty: 'القائمة فارغة. لا يستطيع العملاء الطلب قبل إضافة أصناف.',
+        openMenu: 'إدارة القائمة',
+        addFirst: 'إضافة أصناف',
       },
       categories: {
         title: 'أقسام القائمة',
@@ -1943,8 +1982,6 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       errors: {
         loadFailed: 'تعذر تحميل البيانات. يرجى إعادة المحاولة.',
         retry: 'إعادة المحاولة',
-        unauthorized: 'يرجى تسجيل الدخول بحساب مدير للمتابعة.',
-        forbidden: 'غير مصرح لك بالوصول إلى لوحة الإدارة.',
       },
     },
     employees: {
@@ -2802,17 +2839,35 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
     management: {
       title: 'Management Dashboard',
       menuTitle: 'Menu & Catalog Management',
-      hubTitle: 'Operations & Management Hub',
-      signInTitle: 'Management Sign In',
-      signInSubtitle: 'Operations and catalog control for restaurant supervisors and managers',
-      signIn: 'Sign In',
-      signingIn: 'Signing in…',
-      email: 'Email',
-      invalidEmail: 'Enter a valid email address.',
-      password: 'Password',
       signOut: 'Sign Out',
-      overview: 'Overview',
-      navMenu: 'Menu & Catalog',
+      signIn: {
+        title: 'Management sign in',
+        email: 'Email',
+        password: 'Password',
+        emailRequired: 'Enter your email.',
+        emailInvalid: 'Enter the full email, like name@example.com',
+        passwordRequired: 'Enter your password.',
+        show: 'Show',
+        hide: 'Hide',
+        showPassword: 'Show password',
+        hidePassword: 'Hide password',
+        submit: 'Sign in',
+        submitting: 'Signing in…',
+        wrongTitle: 'You are not signed in',
+        wrongBody: 'Check the email and password, and make sure you use a management account.',
+        forbiddenTitle: 'Access is not allowed',
+        forbiddenBody: 'You cannot open the management pages. Ask the restaurant manager for help.',
+        tooManyTitle: 'Too many tries',
+        tooManyBody: 'Wait 5 minutes, then try again.',
+        offlineTitle: 'No connection',
+        offlineBody: 'Check your internet, then try again.',
+        serverTitle: 'Something went wrong',
+        serverBody: 'This is not your fault. Try again in a moment.',
+        signedInTitle: 'You are already signed in',
+        signedInAs: 'Account:',
+        continue: 'Continue to management',
+        useAnother: 'Use another account',
+      },
       shell: {
         skipToContent: 'Skip to content',
         navLabel: 'Management sections',
@@ -2929,25 +2984,26 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
         },
       },
       restaurantControl: {
-        title: 'Order Acceptance Status',
-        subtitle:
-          'Control online order acceptance or temporarily pause the restaurant with a customer notice',
-        acceptingOrders: 'Accepting Orders Now',
-        openBadge: 'Open & Accepting Orders',
-        pausedBadge: 'Temporarily Paused',
-        pauseMessageAr: 'Pause Notice (Arabic)',
-        pauseMessageEn: 'Pause Notice (English)',
-        pauseMessageArPlaceholder: 'e.g. نعتذر، نستقبل طلباتكم بعد ساعة بسبب ضغط العمل.',
-        pauseMessageEnPlaceholder: 'e.g. Sorry, we are temporarily paused due to kitchen rush.',
-        charCount: 'chars',
-        lastUpdated: 'Last updated',
-        updatedBy: 'By',
-        saveButton: 'Save Status',
-        saving: 'Saving…',
-        savedSuccess: 'Restaurant status updated successfully.',
-        saveError: 'Failed to update restaurant status. Please try again.',
-        staleError: 'Restaurant status was updated by another manager. Data refreshed.',
-        refreshPrompt: 'Refresh Data',
+        title: 'Order status',
+        openMeaning: 'Customers can send orders now.',
+        pausedMeaning: 'Customers cannot send new orders.',
+        lastUpdated: 'Last change',
+        updatedBy: 'by',
+        pauseWithMessage: 'Pause orders with a message',
+        messageTitle: 'Message for customers while paused',
+        messageHint: 'Writing is optional. Without a message, customers see:',
+        pauseMessageAr: 'Message in Arabic',
+        pauseMessageEn: 'Message in English',
+        charCount: 'characters',
+        saveMessage: 'Save message',
+        messageUnsaved: 'The message is not saved yet.',
+        messageSaved: 'Saved. This is what customers see now.',
+        saveError: 'We could not confirm the change. Please try again.',
+        staleError:
+          'Someone else changed the status first. This is the current status. Check it, then try again.',
+        messageConflict:
+          'Someone else changed the message first, so yours was not saved. If you show the saved message, the text you typed will be removed.',
+        useSavedMessage: 'Show the saved message',
       },
       setupPrompt: {
         title: 'Complete your restaurant setup',
@@ -3000,13 +3056,15 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
         updatedBy: 'By',
       },
       stats: {
-        title: 'Catalog Statistics',
-        totalCategories: 'Total Categories',
-        activeCategories: 'Active Categories',
-        totalMenuItems: 'Total Menu Items',
-        availableItems: 'Available Items',
-        soldOutItems: 'Sold Out Items',
-        archivedItems: 'Archived Items',
+        title: 'Menu summary',
+        availableItems: 'Available items',
+        soldOutItems: 'Sold out items',
+        activeCategories: 'Visible categories',
+        of: 'of',
+        archivedItems: 'Archived items',
+        empty: 'The menu is empty. Customers cannot order until you add items.',
+        openMenu: 'Manage menu',
+        addFirst: 'Add items',
       },
       categories: {
         title: 'Menu Categories',
@@ -3128,8 +3186,6 @@ export const UI_COPY: Readonly<Record<Language, UiCopy>> = {
       errors: {
         loadFailed: 'Failed to load data. Please retry.',
         retry: 'Retry',
-        unauthorized: 'Please sign in with a manager account to proceed.',
-        forbidden: 'You do not have permission to access management.',
       },
     },
     employees: {

@@ -79,6 +79,8 @@
     <div class="status__info" role="status">
       @if (control.status(); as status) {
         <p
+          #statusState
+          tabindex="-1"
           class="status__state"
           [class.status__state--accepting]="status.acceptingOrders"
           [class.status__state--paused]="!status.acceptingOrders"
@@ -105,7 +107,7 @@
           <span>{{ copy().management.shell.statusLoadFailed }}</span>
         </p>
       } @else {
-        <p class="status__state status__state--unknown">
+        <p #statusState class="status__state status__state--unknown" tabindex="-1">
           <app-management-icon name="clock" />
           <span>{{ copy().management.shell.statusLoading }}</span>
         </p>
@@ -132,7 +134,7 @@
         }}</span>
       </button>
     } @else if (control.loadFailed()) {
-      <button type="button" class="shell-button status__retry" (click)="retryStatus()">
+      <button #retryButton type="button" class="shell-button status__retry" (click)="retryStatus()">
         <app-management-icon name="refresh" />
         <span>{{ copy().management.errors.retry }}</span>
       </button>
@@ -144,34 +146,4 @@
   </main>
 </div>
 
-<dialog
-  #pauseDialog
-  class="pause-dialog"
-  aria-labelledby="pause-dialog-title"
-  aria-describedby="pause-dialog-body"
->
-  <h2 id="pause-dialog-title" class="pause-dialog__title">
-    {{ copy().management.shell.confirmPauseTitle }}
-  </h2>
-  <p id="pause-dialog-body" class="pause-dialog__body">
-    {{ copy().management.shell.confirmPauseBody }}
-  </p>
-  <div class="pause-dialog__actions">
-    <button
-      type="button"
-      class="shell-button shell-button--primary pause-dialog__confirm"
-      (click)="confirmPause()"
-    >
-      <app-management-icon name="pause" />
-      <span>{{ copy().management.shell.confirmPauseYes }}</span>
-    </button>
-    <button
-      type="button"
-      class="shell-button pause-dialog__cancel"
-      autofocus
-      (click)="closePauseDialog()"
-    >
-      <span>{{ copy().management.shell.confirmPauseNo }}</span>
-    </button>
-  </div>
-</dialog>
+<app-pause-dialog (confirmed)="setAcceptingOrders(false)" />

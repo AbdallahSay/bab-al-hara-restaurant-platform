@@ -311,6 +311,68 @@ describe('ManagementShell', () => {
       expect(find('.status__notice')?.textContent).toContain('تعذر تحديث الحالة');
     });
 
+    it('keeps focus in the status bar through a retry that fails and one that works', async () => {
+      api['getRestaurantControlStatus']!.mockReturnValue(throwError(() => ({ status: 500 })));
+      await open('/management/menu');
+      document.body.appendChild(root());
+
+      const answer = new Subject<RestaurantControlDto>();
+      api['getRestaurantControlStatus']!.mockReturnValue(answer);
+      find('.status__retry')!.focus();
+      click('.status__retry');
+      await harness.fixture.whenStable();
+      expect(document.activeElement).toBe(find('.status__state'));
+
+      answer.error({ status: 500 });
+      await harness.fixture.whenStable();
+      expect(find('.status__retry')).not.toBeNull();
+      expect(document.activeElement).toBe(find('.status__retry'));
+
+      api['getRestaurantControlStatus']!.mockReturnValue(of(OPEN));
+      click('.status__retry');
+      await harness.fixture.whenStable();
+      expect(document.activeElement).toBe(find('.status__state'));
+    });
+
+    it('does not resume a paused restaurant when retry is pressed twice', async () => {
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(10_000);
+      try {
+        api['getRestaurantControlStatus']!.mockReturnValue(throwError(() => ({ status: 500 })));
+        await open('/management/menu');
+
+        api['getRestaurantControlStatus']!.mockReturnValue(of(PAUSED));
+        click('.status__retry');
+        clock.mockReturnValue(10_200);
+        click('.status__action');
+        expect(api['updateRestaurantControlStatus']).not.toHaveBeenCalled();
+
+        clock.mockReturnValue(11_000);
+        click('.status__action');
+        expect(api['updateRestaurantControlStatus']).toHaveBeenCalledTimes(1);
+      } finally {
+        clock.mockRestore();
+      }
+    });
+
+    it('drops an outdated notice when the status changes from the Home card', async () => {
+      await open();
+      api['updateRestaurantControlStatus']!.mockReturnValue(throwError(() => ({ status: 500 })));
+      click('.status__action');
+      find('app-management-shell > app-pause-dialog .pause-dialog__confirm')!.click();
+      harness.detectChanges();
+      expect(find('.status__notice')).not.toBeNull();
+
+      const answer = new Subject<RestaurantControlDto>();
+      api['updateRestaurantControlStatus']!.mockReturnValue(answer);
+      click('.order-status__pause');
+      click('app-restaurant-status-card .pause-dialog__confirm');
+      expect(find('.status__notice')).toBeNull();
+      answer.next(PAUSED);
+      harness.detectChanges();
+      expect(statusText()).toContain('الطلبات متوقفة');
+      expect(find('.order-status__state')?.classList).toContain('is-paused');
+    });
+
     it('shows neither open nor paused while loading', async () => {
       api['getRestaurantControlStatus']!.mockReturnValue(NEVER);
       await open('/management/menu');
@@ -334,15 +396,14 @@ describe('ManagementShell', () => {
 
     it('shares one record with the status card on the home page', async () => {
       await open('/management');
-      expect(find('.live-badge')?.classList).toContain('is-open');
+      expect(find('.order-status__state')?.classList).toContain('is-open');
 
       click('.status__action');
-      click('.pause-dialog__confirm');
-      expect(find('.live-badge')?.classList).toContain('is-paused');
+      click('app-management-shell > app-pause-dialog .pause-dialog__confirm');
+      expect(find('.order-status__state')?.classList).toContain('is-paused');
 
       api['updateRestaurantControlStatus']!.mockReturnValue(of({ ...OPEN, rowVersion: 'v3' }));
-      click('#accepting-orders-toggle');
-      click('.status-form button[type="submit"]');
+      click('.order-status__resume');
       expect(api['updateRestaurantControlStatus']).toHaveBeenLastCalledWith(
         expect.objectContaining({ acceptingOrders: true, rowVersion: 'v2' }),
       );

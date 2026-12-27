@@ -3,9 +3,11 @@ import {
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   inject,
   OnInit,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -13,13 +15,15 @@ import { forkJoin } from 'rxjs';
 
 import { LanguageService } from '../../../core/i18n/language.service';
 import { ManagementApiService } from '../management-api.service';
+import { injectRetryFocus } from '../focus-recovery';
+import { formatCount } from '../format-count';
+import { ManagementIcon } from '../management-icon/management-icon';
 import { CategoryManagementDto, MenuItemManagementDto } from '../management.models';
 import { RestaurantStatusCardComponent } from '../restaurant-status-card/restaurant-status-card.component';
 
 @Component({
   selector: 'app-management-hub-page',
-  standalone: true,
-  imports: [RestaurantStatusCardComponent, RouterLink],
+  imports: [RestaurantStatusCardComponent, RouterLink, ManagementIcon],
   templateUrl: './management-hub-page.html',
   styleUrl: './management-hub-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,7 +36,7 @@ export class ManagementHubPage implements OnInit {
   protected readonly copy = this.language.copy;
 
   protected readonly loading = signal(true);
-  protected readonly error = signal<string | null>(null);
+  protected readonly loadFailed = signal(false);
   protected readonly categories = signal<readonly CategoryManagementDto[]>([]);
   protected readonly menuItems = signal<readonly MenuItemManagementDto[]>([]);
   protected readonly setupIncomplete = signal(false);
@@ -50,13 +54,29 @@ export class ManagementHubPage implements OnInit {
     () => this.menuItems().filter((i) => !i.isActive).length,
   );
 
+  private readonly menuTitle = viewChild<ElementRef<HTMLElement>>('menuTitle');
+  private readonly retryButton = viewChild<ElementRef<HTMLElement>>('retryButton');
+  private readonly followRetry = injectRetryFocus(
+    this.loading,
+    () => (this.retryButton() ?? this.menuTitle())?.nativeElement,
+  );
+
   ngOnInit(): void {
+    this.loadData();
+  }
+
+  protected count(value: number): string {
+    return formatCount(value, this.language.current());
+  }
+
+  protected retry(): void {
+    this.followRetry();
     this.loadData();
   }
 
   loadData(): void {
     this.loading.set(true);
-    this.error.set(null);
+    this.loadFailed.set(false);
 
     forkJoin({
       categories: this.api.getCategories(),
@@ -70,7 +90,7 @@ export class ManagementHubPage implements OnInit {
           this.loading.set(false);
         },
         error: () => {
-          this.error.set(this.copy().management.errors.loadFailed);
+          this.loadFailed.set(true);
           this.loading.set(false);
         },
       });

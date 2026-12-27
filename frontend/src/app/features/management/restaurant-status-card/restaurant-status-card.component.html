@@ -1,150 +1,199 @@
-<div class="status-card" [class.is-paused]="control.status()?.acceptingOrders === false">
-  <div class="card-header">
-    <div class="header-titles">
-      <h2 class="card-title">{{ copy().management.restaurantControl.title }}</h2>
-      <p class="card-subtitle">{{ copy().management.restaurantControl.subtitle }}</p>
-    </div>
-    @if (control.status(); as status) {
-      <div
-        class="live-badge"
-        [class.is-open]="status.acceptingOrders"
-        [class.is-paused]="!status.acceptingOrders"
-      >
-        <span class="badge-dot" aria-hidden="true"></span>
+<section class="order-status" aria-labelledby="order-status-title">
+  <h2 id="order-status-title" class="order-status__title">
+    {{ copy().management.restaurantControl.title }}
+  </h2>
+
+  @if (control.status(); as status) {
+    <p
+      #state
+      class="order-status__state"
+      [class.is-open]="status.acceptingOrders"
+      [class.is-paused]="!status.acceptingOrders"
+      tabindex="-1"
+    >
+      <app-management-icon [name]="status.acceptingOrders ? 'accepting' : 'paused'" />
+      <span>{{
+        status.acceptingOrders ? copy().management.shell.accepting : copy().management.shell.paused
+      }}</span>
+    </p>
+
+    <p class="order-status__meaning">
+      {{
+        status.acceptingOrders
+          ? copy().management.restaurantControl.openMeaning
+          : copy().management.restaurantControl.pausedMeaning
+      }}
+    </p>
+
+    @if (lastChange(); as change) {
+      <p class="order-status__change">
         <span>
-          {{
-            status.acceptingOrders
-              ? copy().management.restaurantControl.openBadge
-              : copy().management.restaurantControl.pausedBadge
-          }}
+          {{ copy().management.restaurantControl.lastUpdated }}:
+          <time [attr.datetime]="change.iso">{{ change.text }}</time>
         </span>
+        @if (change.author) {
+          <span>
+            {{ copy().management.restaurantControl.updatedBy }} <bdi>{{ change.author }}</bdi>
+          </span>
+        }
+      </p>
+    }
+
+    @if (problemText(); as text) {
+      <div class="order-status__problem" role="alert">
+        <app-management-icon name="warning" />
+        <div>
+          <p id="order-status-problem">{{ text }}</p>
+          @if (problem() === 'text-conflict') {
+            <button
+              type="button"
+              class="order-status__button order-status__use-saved"
+              aria-describedby="order-status-problem"
+              (click)="useSavedMessage()"
+            >
+              {{ copy().management.restaurantControl.useSavedMessage }}
+            </button>
+          }
+        </div>
       </div>
     }
-  </div>
 
-  @if (control.loadFailed()) {
-    <div class="alert alert-error" role="alert">
-      <span class="alert-icon" aria-hidden="true">⚠️</span>
-      <div class="alert-content">
-        <p>{{ copy().management.errors.loadFailed }}</p>
-        <button type="button" class="btn-link" (click)="control.load()">
-          {{ copy().management.errors.retry }}
+    @if (status.acceptingOrders) {
+      <button
+        type="button"
+        class="order-status__button order-status__pause"
+        [attr.aria-disabled]="control.updating()"
+        (click)="askToPause()"
+      >
+        <app-management-icon [name]="control.updating() ? 'clock' : 'note'" />
+        <span>{{
+          control.updating()
+            ? copy().management.shell.updating
+            : copy().management.restaurantControl.pauseWithMessage
+        }}</span>
+      </button>
+
+      <app-pause-dialog [focusCancel]="false" (confirmed)="savePaused()">
+        <div class="order-status__dialog-fields">
+          <ng-container [ngTemplateOutlet]="messageFields" />
+        </div>
+      </app-pause-dialog>
+    } @else {
+      <button
+        type="button"
+        class="order-status__button order-status__button--primary order-status__resume"
+        [attr.aria-disabled]="control.updating()"
+        (click)="resume()"
+      >
+        <app-management-icon [name]="control.updating() ? 'clock' : 'resume'" />
+        <span>{{
+          control.updating()
+            ? copy().management.shell.updating
+            : copy().management.shell.resumeOrders
+        }}</span>
+      </button>
+
+      <form class="order-status__message" [formGroup]="form" (ngSubmit)="savePaused()">
+        <h3 class="order-status__message-title">
+          {{ copy().management.restaurantControl.messageTitle }}
+        </h3>
+
+        <ng-container [ngTemplateOutlet]="messageFields" />
+
+        <div>
+          <div class="order-status__save">
+            <button
+              type="submit"
+              class="order-status__button"
+              [attr.aria-disabled]="control.updating()"
+            >
+              <app-management-icon name="check" />
+              <span>{{ copy().management.restaurantControl.saveMessage }}</span>
+            </button>
+            @if (form.dirty) {
+              <p class="order-status__unsaved">
+                {{ copy().management.restaurantControl.messageUnsaved }}
+              </p>
+            }
+          </div>
+
+          <div role="status">
+            @if (messageSaved() && !form.dirty) {
+              <div class="order-status__saved">
+                <app-management-icon name="check" />
+                <p>{{ copy().management.restaurantControl.messageSaved }}</p>
+              </div>
+            }
+          </div>
+        </div>
+      </form>
+    }
+  } @else if (control.loadFailed()) {
+    <div class="order-status__problem" role="alert">
+      <app-management-icon name="warning" />
+      <div>
+        <p>{{ copy().management.shell.statusLoadFailed }}</p>
+        <button
+          type="button"
+          #retryButton
+          class="order-status__button order-status__retry"
+          (click)="retry()"
+        >
+          <app-management-icon name="refresh" />
+          <span>{{ copy().management.errors.retry }}</span>
         </button>
       </div>
-    </div>
-  } @else if (!ready()) {
-    <div class="card-loading" role="status">
-      <div class="skeleton-toggle"></div>
-      <div class="skeleton-field"></div>
-      <div class="skeleton-field"></div>
     </div>
   } @else {
-    <form [formGroup]="form" (ngSubmit)="save()" class="status-form">
-      @if (error()) {
-        <div class="alert alert-error" role="alert">
-          <span class="alert-icon" aria-hidden="true">⚠️</span>
-          <div class="alert-content">
-            <p>{{ error() }}</p>
-            @if (error() === copy().management.restaurantControl.staleError) {
-              <button type="button" class="btn-link" (click)="loadStatus()">
-                {{ copy().management.restaurantControl.refreshPrompt }}
-              </button>
-            }
-          </div>
-        </div>
-      }
-
-      @if (successMessage()) {
-        <div class="alert alert-success" role="status">
-          <span class="alert-icon" aria-hidden="true">✓</span>
-          <p>{{ successMessage() }}</p>
-        </div>
-      }
-
-      <div class="toggle-container">
-        <label class="switch-label" for="accepting-orders-toggle">
-          <span class="switch-title">{{
-            copy().management.restaurantControl.acceptingOrders
-          }}</span>
-          <span class="switch-help">
-            {{
-              form.controls.acceptingOrders.value
-                ? copy().management.restaurantControl.openBadge
-                : copy().management.restaurantControl.pausedBadge
-            }}
-          </span>
-        </label>
-        <label class="toggle-switch">
-          <input
-            id="accepting-orders-toggle"
-            type="checkbox"
-            formControlName="acceptingOrders"
-            role="switch"
-            [attr.aria-checked]="form.controls.acceptingOrders.value"
-          />
-          <span class="toggle-slider"></span>
-        </label>
-      </div>
-
-      <div class="messages-section" [class.is-collapsed]="form.controls.acceptingOrders.value">
-        <div class="form-group">
-          <div class="label-row">
-            <label for="pause-msg-ar">{{
-              copy().management.restaurantControl.pauseMessageAr
-            }}</label>
-            <span class="char-counter"> {{ form.controls.pauseMessageAr.value.length }}/300 </span>
-          </div>
-          <textarea
-            id="pause-msg-ar"
-            formControlName="pauseMessageAr"
-            rows="2"
-            dir="rtl"
-            [placeholder]="copy().management.restaurantControl.pauseMessageArPlaceholder"
-            maxlength="300"
-          ></textarea>
-        </div>
-
-        <div class="form-group">
-          <div class="label-row">
-            <label for="pause-msg-en">{{
-              copy().management.restaurantControl.pauseMessageEn
-            }}</label>
-            <span class="char-counter"> {{ form.controls.pauseMessageEn.value.length }}/300 </span>
-          </div>
-          <textarea
-            id="pause-msg-en"
-            formControlName="pauseMessageEn"
-            rows="2"
-            dir="ltr"
-            [placeholder]="copy().management.restaurantControl.pauseMessageEnPlaceholder"
-            maxlength="300"
-          ></textarea>
-        </div>
-      </div>
-
-      <div class="card-footer">
-        @if (currentStatus()?.updatedAtUtc) {
-          <div class="metadata-info">
-            <span class="meta-label">{{ copy().management.restaurantControl.lastUpdated }}:</span>
-            <span class="meta-value">{{ currentStatus()?.updatedAtUtc }}</span>
-            @if (currentStatus()?.updatedByStaffDisplayName) {
-              <span class="meta-updater">({{ currentStatus()?.updatedByStaffDisplayName }})</span>
-            }
-          </div>
-        }
-        <button
-          type="submit"
-          class="btn btn-primary"
-          [disabled]="saving() || control.updating() || form.invalid"
-        >
-          @if (saving()) {
-            <span class="btn-spinner" aria-hidden="true"></span>
-            <span>{{ copy().management.restaurantControl.saving }}</span>
-          } @else {
-            <span>{{ copy().management.restaurantControl.saveButton }}</span>
-          }
-        </button>
-      </div>
-    </form>
+    <p #state class="order-status__state is-unknown" tabindex="-1">
+      <app-management-icon name="clock" />
+      <span>{{ copy().management.shell.statusLoading }}</span>
+    </p>
   }
-</div>
+</section>
+
+<ng-template #messageFields>
+  <div class="message-fields" [formGroup]="form">
+    <p id="pause-msg-hint" class="message-fields__hint">
+      {{ copy().management.restaurantControl.messageHint }}
+      <q>{{ copy().common.restaurantPausedFallback }}</q>
+    </p>
+    <div class="message-fields__field">
+      <label for="pause-msg-ar">{{ copy().management.restaurantControl.pauseMessageAr }}</label>
+      <textarea
+        #messageField
+        id="pause-msg-ar"
+        formControlName="pauseMessageAr"
+        rows="2"
+        lang="ar"
+        dir="rtl"
+        aria-describedby="pause-msg-hint"
+        [attr.maxlength]="messageLimit"
+      ></textarea>
+      @if (form.controls.pauseMessageAr.value.length >= messageLimit - 50) {
+        <p class="message-fields__length">
+          {{ count(form.controls.pauseMessageAr.value.length) }} / {{ count(messageLimit) }}
+          {{ copy().management.restaurantControl.charCount }}
+        </p>
+      }
+    </div>
+    <div class="message-fields__field">
+      <label for="pause-msg-en">{{ copy().management.restaurantControl.pauseMessageEn }}</label>
+      <textarea
+        id="pause-msg-en"
+        formControlName="pauseMessageEn"
+        rows="2"
+        lang="en"
+        dir="ltr"
+        aria-describedby="pause-msg-hint"
+        [attr.maxlength]="messageLimit"
+      ></textarea>
+      @if (form.controls.pauseMessageEn.value.length >= messageLimit - 50) {
+        <p class="message-fields__length">
+          {{ count(form.controls.pauseMessageEn.value.length) }} / {{ count(messageLimit) }}
+          {{ copy().management.restaurantControl.charCount }}
+        </p>
+      }
+    </div>
+  </div>
+</ng-template>

@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   OnInit,
@@ -23,7 +24,9 @@ import { LanguageService } from '../../../core/i18n/language.service';
 import { Language } from '../../../core/i18n/translations';
 import { RestaurantProfileService } from '../../../core/restaurant/restaurant-profile.service';
 import { StaffSessionService } from '../../kitchen/staff-session.service';
+import { injectRetryFocus } from '../focus-recovery';
 import { ManagementIcon, ManagementIconName } from '../management-icon/management-icon';
+import { PauseDialog } from '../pause-dialog/pause-dialog';
 import { RestaurantControlStore } from '../restaurant-control.store';
 
 type SectionKey = 'home' | 'operations' | 'menu' | 'employees' | 'reports' | 'settings';
@@ -41,10 +44,13 @@ const EXACT_PATH: IsActiveMatchOptions = {
   fragment: 'ignored',
 };
 
+/** How long after a retry a press still counts as a repeat of it. */
+const REPEAT_PRESS_MS = 700;
+
 /** Frame shared by all management screens: identity, navigation and status. */
 @Component({
   selector: 'app-management-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ManagementIcon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ManagementIcon, PauseDialog],
   templateUrl: './management-shell.html',
   styleUrl: './management-shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -80,10 +86,35 @@ export class ManagementShell implements OnInit {
   });
 
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
-  private readonly pauseDialog = viewChild.required<ElementRef<HTMLDialogElement>>('pauseDialog');
+  private readonly pauseDialog = viewChild.required(PauseDialog);
+  private readonly retryButton = viewChild<ElementRef<HTMLElement>>('retryButton');
+  private readonly statusState = viewChild<ElementRef<HTMLElement>>('statusState');
+  private readonly followRetry = injectRetryFocus(
+    this.control.loading,
+    () => (this.retryButton() ?? this.statusState())?.nativeElement,
+  );
+
+  private readonly retrying = signal(false);
+  private ignorePressesUntil = 0;
 
   constructor() {
     this.destroyRef.onDestroy(() => this.control.clear());
+
+    // Resume appears where Retry was and asks nothing, so a double press on
+    // Retry must not reopen a paused restaurant.
+    effect(() => {
+      if (this.retrying() && !this.control.loading()) {
+        this.retrying.set(false);
+        this.ignorePressesUntil = Date.now() + REPEAT_PRESS_MS;
+      }
+    });
+
+    // A change started anywhere, such as on Home, makes the last notice outdated.
+    effect(() => {
+      if (this.control.updating()) {
+        this.notice.set(null);
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -93,27 +124,20 @@ export class ManagementShell implements OnInit {
 
   protected toggleOrders(): void {
     const status = this.control.status();
-    if (!status || this.control.updating()) {
+    if (!status || this.control.updating() || Date.now() < this.ignorePressesUntil) {
       return;
     }
     if (status.acceptingOrders) {
-      this.pauseDialog().nativeElement.showModal();
+      this.pauseDialog().open();
     } else {
       this.setAcceptingOrders(true);
     }
   }
 
-  protected confirmPause(): void {
-    this.closePauseDialog();
-    this.setAcceptingOrders(false);
-  }
-
-  protected closePauseDialog(): void {
-    this.pauseDialog().nativeElement.close();
-  }
-
   protected retryStatus(): void {
     this.notice.set(null);
+    this.retrying.set(true);
+    this.followRetry();
     this.control.load();
   }
 
@@ -145,7 +169,7 @@ export class ManagementShell implements OnInit {
       });
   }
 
-  private setAcceptingOrders(acceptingOrders: boolean): void {
+  protected setAcceptingOrders(acceptingOrders: boolean): void {
     this.notice.set(null);
     this.control
       .setAcceptingOrders(acceptingOrders)

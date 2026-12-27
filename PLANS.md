@@ -286,9 +286,9 @@ Rules for every task:
 | --- | --- | --- |
 | Q01 | One management shell: identity, navigation, restaurant status with pause/resume, language, sign out, customer site link; the six screens move inside it | Complete — 2026-12-26: 354 frontend tests pass, 0 fail; independent QA passed after one fix round |
 | Q02 | `SECURITY-ASSESSMENT.md`: framework, threat model, and P0/P1/P2 checklist (runs in parallel with Q01; no assessment or fixes yet) | Complete — 2026-12-26, commit `086cbf0` |
-| Q16a | Pulled forward from Q16 by the owner: library security updates only, right after Q01 and Q02, in its own commit, so backend tests and CI can prove later tasks | Independent QA passed 2026-12-26; backend proof comes from CI |
-| Q03 | Redesign: sign-in (light instead of dark) and Home | Planned |
-| Q04 | Redesign: Operations | Planned |
+| Q16a | Pulled forward from Q16 by the owner: library security updates only, right after Q01 and Q02, in its own commit, so backend tests and CI can prove later tasks | Complete — 2026-12-26, commit `bbb4a73`: CI green, 192 backend and 354 frontend tests pass, 0 known vulnerable packages |
+| Q03 | Redesign: sign-in (light instead of dark) and Home | Complete — 2026-12-27: 398 frontend tests pass, 0 fail; independent QA passed after two fix rounds |
+| Q04 | Redesign: Operations | In progress |
 | Q05 | Redesign: Menu | Planned |
 | Q06 | Redesign: Employees | Planned |
 | Q07 | Redesign: Reports | Planned |
@@ -312,7 +312,8 @@ Notes and assumptions:
 - "Delivery areas" must not appear in the management navigation in any form before Q13.
 - Security work (Q09 onward) starts only after Q01 is finished and reported.
 - The owner placed Q18 after Q14 and before Q17. It runs after Q15 and Q16 because refunds need the Admin TOTP from Q11 and the audit log from Q15.
-- For Q03, from the Q01 review: pausing from the Home status card has no confirmation while the shell button asks; and the server drops pause messages while orders are open although the card reports success.
+- Q03 decisions: every pause is confirmed once; pause messages can be written only while pausing or paused, because the server keeps them only then; the setup prompt stays above the order status until the identity is configured.
+- Owner instruction (2026-12-27): continue through the approved plan without waiting between tasks. Small reversible choices are made and recorded here; money, deployment, keys, deletion, and software installation stay with the owner.
 - For Q17, from the Q16a review: the Alpine runtime images use globalization-invariant mode, which the SQL Server client does not support, so the container deployment must be corrected and tested before it is offered. The hosting server also needs ASP.NET Core 10.0.16 or later, because the published app uses the shared runtime of the server.
 - Owner decision (2026-12-26): employee management is Admin only. Q14 corrects the server policy with failing negative tests first, and the management navigation follows the same rule. This replaces the Manager role matrix recorded in the 2026-08-20 employee slice.
 - Owner decision (2026-12-26): the eight P0 items above are assessed right after Q14 and before Q15.

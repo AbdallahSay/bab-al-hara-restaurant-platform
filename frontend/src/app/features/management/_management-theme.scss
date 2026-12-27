@@ -1,0 +1,157 @@
+/* Building blocks shared by the management screens. Emits no CSS by itself. */
+
+/*
+ * The restaurant may configure any primary colour, including very pale ones.
+ * --shell-accent keeps its hue but caps its lightness, so it stays readable as
+ * text on light surfaces and as a background for white text.
+ */
+@mixin accent {
+  --shell-accent: var(--color-ink);
+
+  @supports (color: oklch(from red l c h)) {
+    --shell-accent: oklch(from var(--color-primary) min(l, 0.5) c h);
+  }
+}
+
+@mixin focus-ring {
+  :focus-visible {
+    outline-color: var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+@mixin button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-subtle);
+  }
+
+  &[aria-disabled='true'] {
+    border-style: dashed;
+    cursor: progress;
+  }
+}
+
+@mixin button-primary {
+  border-color: var(--shell-accent);
+  background: var(--shell-accent);
+  color: #ffffff;
+
+  &:hover {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+  }
+}
+
+@mixin language-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-block-size: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+@mixin language-option {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: calc(var(--radius-sm) - 1px);
+  background: transparent;
+  color: var(--color-ink-muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-weight: 800;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+  }
+}
+
+/* A white area that groups one task */
+@mixin panel {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+
+  @media (min-width: 40rem) {
+    padding: var(--space-5);
+  }
+}
+
+@mixin field-label {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+@mixin text-field {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 3rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-ink-muted);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--color-ink);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+
+  &::placeholder {
+    color: var(--color-ink-muted);
+    opacity: 1;
+  }
+}
+
+/* An outcome the person must read; always starts with an icon */
+@mixin notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  line-height: 1.6;
+
+  p {
+    margin: 0;
+    color: var(--color-ink);
+  }
+
+  app-management-icon {
+    margin-block-start: 0.2em;
+  }
+}
+
+@mixin notice-error {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+@mixin notice-success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}

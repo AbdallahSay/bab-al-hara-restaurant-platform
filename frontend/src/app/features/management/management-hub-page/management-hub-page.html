@@ -1,71 +1,81 @@
-<div class="hub-content">
-  <h1 class="page-title">{{ copy().management.shell.home }}</h1>
+<div class="home">
+  <h1 class="home__title">{{ copy().management.shell.home }}</h1>
 
   @if (setupIncomplete()) {
-    <section class="setup-prompt" role="status">
+    <section class="setup-prompt" aria-labelledby="setup-prompt-title">
       <div class="setup-prompt__text">
-        <h2>{{ copy().management.setupPrompt.title }}</h2>
+        <h2 id="setup-prompt-title">{{ copy().management.setupPrompt.title }}</h2>
         <p>{{ copy().management.setupPrompt.body }}</p>
       </div>
-      <a routerLink="/management/settings" class="btn btn-primary">
-        {{ copy().management.setupPrompt.action }}
+      <a routerLink="/management/settings" class="home__button home__button--primary">
+        <app-management-icon name="settings" />
+        <span>{{ copy().management.setupPrompt.action }}</span>
       </a>
     </section>
   }
 
-  <div class="hub-grid">
-    <!-- Restaurant Operational Control -->
-    <section class="hub-section hub-section--control">
-      <app-restaurant-status-card />
-    </section>
+  <div class="home__columns">
+    <app-restaurant-status-card />
 
-    <!-- Quick Stats & Nav Section -->
-    <section class="hub-section hub-section--stats">
-      <div class="stats-card">
-        <div class="stats-header">
-          <h2 class="stats-title">{{ copy().management.stats.title }}</h2>
-          <a routerLink="/management/menu" class="btn btn-secondary btn-sm">
-            {{ copy().management.navMenu }} →
-          </a>
-        </div>
+    <section class="menu-summary" aria-labelledby="menu-summary-title">
+      <h2 #menuTitle id="menu-summary-title" class="menu-summary__title" tabindex="-1">
+        {{ copy().management.stats.title }}
+      </h2>
 
-        @if (loading()) {
-          <div class="stats-loading" role="status">
-            <div class="stat-item skeleton"></div>
-            <div class="stat-item skeleton"></div>
-            <div class="stat-item skeleton"></div>
-            <div class="stat-item skeleton"></div>
-          </div>
-        } @else if (error()) {
-          <div class="alert alert-error" role="alert">
-            <p>{{ error() }}</p>
-            <button type="button" class="btn btn-sm btn-secondary" (click)="loadData()">
-              {{ copy().management.errors.retry }}
+      @if (loading()) {
+        <p class="menu-summary__loading" role="status">
+          <app-management-icon name="clock" />
+          <span>{{ copy().common.loading }}…</span>
+        </p>
+      } @else if (loadFailed()) {
+        <div class="menu-summary__error" role="alert">
+          <app-management-icon name="warning" />
+          <div>
+            <p>{{ copy().management.errors.loadFailed }}</p>
+            <button #retryButton type="button" class="home__button" (click)="retry()">
+              <app-management-icon name="refresh" />
+              <span>{{ copy().management.errors.retry }}</span>
             </button>
           </div>
-        } @else {
-          <div class="stats-grid">
-            <div class="stat-box">
-              <span class="stat-label">{{ copy().management.stats.activeCategories }}</span>
-              <span class="stat-value"
-                >{{ activeCategoriesCount() }} / {{ categories().length }}</span
-              >
-            </div>
-            <div class="stat-box stat-box--success">
-              <span class="stat-label">{{ copy().management.stats.availableItems }}</span>
-              <span class="stat-value">{{ availableItemsCount() }}</span>
-            </div>
-            <div class="stat-box stat-box--warning">
-              <span class="stat-label">{{ copy().management.stats.soldOutItems }}</span>
-              <span class="stat-value">{{ soldOutItemsCount() }}</span>
-            </div>
-            <div class="stat-box stat-box--archived">
-              <span class="stat-label">{{ copy().management.stats.archivedItems }}</span>
-              <span class="stat-value">{{ archivedItemsCount() }}</span>
-            </div>
+        </div>
+      } @else if (menuItems().length === 0) {
+        <p class="menu-summary__empty">{{ copy().management.stats.empty }}</p>
+        <a routerLink="/management/menu" class="home__button menu-summary__link">
+          <app-management-icon name="menu" />
+          <span>{{ copy().management.stats.addFirst }}</span>
+        </a>
+      } @else {
+        <dl class="menu-summary__list">
+          <div class="menu-summary__row">
+            <dt>{{ copy().management.stats.availableItems }}</dt>
+            <dd>{{ count(availableItemsCount()) }}</dd>
           </div>
-        }
-      </div>
+          <div class="menu-summary__row" [class.needs-attention]="soldOutItemsCount() > 0">
+            <dt>
+              @if (soldOutItemsCount() > 0) {
+                <app-management-icon name="warning" />
+              }
+              {{ copy().management.stats.soldOutItems }}
+            </dt>
+            <dd>{{ count(soldOutItemsCount()) }}</dd>
+          </div>
+          <div class="menu-summary__row">
+            <dt>{{ copy().management.stats.activeCategories }}</dt>
+            <dd>
+              {{ count(activeCategoriesCount()) }} {{ copy().management.stats.of }}
+              {{ count(categories().length) }}
+            </dd>
+          </div>
+          <div class="menu-summary__row">
+            <dt>{{ copy().management.stats.archivedItems }}</dt>
+            <dd>{{ count(archivedItemsCount()) }}</dd>
+          </div>
+        </dl>
+        <a routerLink="/management/menu" class="home__button menu-summary__link">
+          <app-management-icon name="menu" />
+          <span>{{ copy().management.stats.openMenu }}</span>
+        </a>
+      }
     </section>
   </div>
 </div>

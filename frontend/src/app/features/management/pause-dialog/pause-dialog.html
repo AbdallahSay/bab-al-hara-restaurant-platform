@@ -1,0 +1,32 @@
+<dialog
+  #dialog
+  class="pause-dialog"
+  [attr.aria-labelledby]="id + '-title'"
+  [attr.aria-describedby]="id + '-body'"
+>
+  <h2 [id]="id + '-title'" class="pause-dialog__title">
+    {{ copy().management.shell.confirmPauseTitle }}
+  </h2>
+  <p [id]="id + '-body'" class="pause-dialog__body">
+    {{ copy().management.shell.confirmPauseBody }}
+  </p>
+  <ng-content />
+  <div class="pause-dialog__actions">
+    <button
+      type="button"
+      class="pause-dialog__button pause-dialog__button--primary pause-dialog__confirm"
+      (click)="confirm()"
+    >
+      <app-management-icon name="pause" />
+      <span>{{ copy().management.shell.confirmPauseYes }}</span>
+    </button>
+    <button
+      type="button"
+      class="pause-dialog__button pause-dialog__cancel"
+      [attr.autofocus]="focusCancel() ? '' : null"
+      (click)="close()"
+    >
+      <span>{{ copy().management.shell.confirmPauseNo }}</span>
+    </button>
+  </div>
+</dialog>
